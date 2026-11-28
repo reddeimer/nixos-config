@@ -1,0 +1,224 @@
+* {
+    font-family: "JetBrainsMono Nerd Font";
+    font-size: 13px;
+    min-height: 0;
+}
+
+window#waybar {
+    background: transparent;
+    color: #ffffff;
+}
+
+#workspaces,
+#clock,
+#pulseaudio,
+#network,
+#bluetooth,
+#mpris,
+#battery,
+#custom-notifications,
+#custom-system,
+#custom-vpn,
+#custom-power {
+    background: rgba(15, 20, 25, 0.82);
+    margin-top: 6px;
+    margin-bottom: 6px;
+    padding: 0 12px;
+
+    border: 1px solid rgba(28, 255, 255, 0.15);
+}
+
+/* ─────────────────────────────
+   WORKSPACES
+   ───────────────────────────── */
+
+#workspaces {
+    margin-left: 8px;
+    border-radius: 10px;
+    padding: 0 4px;
+}
+
+#workspaces button {
+    color: #666666;
+    background: transparent;
+    border: none;
+    padding: 0 8px;
+}
+
+#workspaces button.active {
+    color: #1cffff;
+}
+
+#workspaces button:hover {
+    color: #ffffff;
+}
+
+/* ─────────────────────────────
+   CLOCK
+   ───────────────────────────── */
+
+#clock {
+    color: #1cffff;
+    border-radius: 10px;
+}
+
+/* ─────────────────────────────
+   AUDIO
+   ───────────────────────────── */
+
+#pulseaudio {
+    color: #ffffff;
+}
+
+#pulseaudio:hover {
+    color: #1cffff;
+}
+
+/* ─────────────────────────────
+   NETWORK
+   ───────────────────────────── */
+
+#network {
+    color: #ffffff;
+}
+
+#network.disconnected {
+    color: #ff5555;
+}
+
+#network:hover {
+    color: #1cffff;
+}
+
+/* ─────────────────────────────
+   BLUETOOTH
+   ───────────────────────────── */
+
+#bluetooth {
+    color: #ffffff;
+}
+
+#bluetooth.connected {
+    color: #1cffff;
+}
+
+#bluetooth.disabled {
+    color: #666666;
+}
+
+#bluetooth:hover {
+    color: #1cffff;
+}
+
+#custom-bluetooth {
+    color: #ffffff;
+    padding: 0 12px;
+}
+
+#custom-bluetooth:hover {
+    color: #1cffff;
+}
+
+#custom-bluetooth {
+    color: #ffffff;
+}
+
+#custom-bluetooth:hover {
+    color: #1cffff;
+}
+
+/* ─────────────────────────────
+   MPRIS
+   ───────────────────────────── */
+
+#mpris {
+    color: #ffffff;
+    min-width: 100px;
+}
+
+#mpris:hover {
+    color: #1cffff;
+}
+
+/* ─────────────────────────────
+   POWER
+   ───────────────────────────── */
+
+#custom-power {
+    color: #1cffff;
+
+    margin-right: 8px;
+
+    border-radius: 10px;
+    padding-left: 14px;
+    padding-right: 14px;
+}
+
+#custom-power:hover {
+    color: #ffffff;
+    background: rgba(28, 255, 255, 0.15);
+}
+
+/* ─────────────────────────────
+   BATTERY
+   ───────────────────────────── */
+
+#battery {
+    color: #ffffff;
+}
+
+#battery.charging,
+#battery.plugged {
+    color: #1cffff;
+}
+
+#battery.warning {
+    color: #f9e2af;
+}
+
+#battery.critical {
+    color: #f38ba8;
+}
+
+/* ─────────────────────────────
+   NOTIFICATIONS
+   ───────────────────────────── */
+
+#custom-notifications {
+    color: #ffffff;
+    padding: 0 12px;
+}
+
+#custom-notifications:hover {
+    color: #1cffff;
+}
+
+#custom-notifications {
+    border-left: 1px solid rgba(28, 255, 255, 0.15);
+}
+
+/* ─────────────────────────────
+   SYSTEM
+   ───────────────────────────── */
+
+#custom-system {
+    color: #ffffff;
+    padding: 0 12px;
+}
+
+#custom-system:hover {
+    color: #1cffff;
+}
+
+/* ─────────────────────────────
+   VPN
+   ───────────────────────────── */
+
+#custom-vpn {
+    color: #ffffff;
+    padding: 0 12px;
+}
+
+#custom-vpn:hover {
+    color: #1cffff;
+}

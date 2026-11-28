@@ -1,0 +1,223 @@
+{
+    "layer": "top",
+    "position": "top",
+    "height": 38,
+
+    "spacing": 0,
+
+    "modules-left": [
+        "niri/workspaces",
+        "mpris"
+    ],
+
+    "modules-center": [
+        "clock"
+    ],
+
+    "modules-right": [
+        "custom/system",
+        "custom/vpn",
+        // "custom/notifications",
+        "pulseaudio",
+        "network",
+        "bluetooth",
+        "battery",
+        "custom/power"
+    ],
+
+    // ─────────────────────────────
+    // WORKSPACES
+    // ─────────────────────────────
+
+    "niri/workspaces": {
+        "format": "{icon}",
+        "format-icons": {
+            "default": "",
+            "active": "",
+            "urgent": ""
+        }
+    },
+
+    // ─────────────────────────────
+    // CLOCK
+    // ─────────────────────────────
+
+    "clock": {
+        "format": "{:%I:%M %p}",
+        "tooltip-format": "<big>{:%A, %B %d}</big>\n<tt>{calendar}</tt>",
+        "calendar": {
+            "mode": "month",
+            "mode-mon-col": 3, "weeks-pos": "right",
+            "on-scroll": 1,
+            "on-click-right": "mode"
+        },
+        "actions": {
+            "on-click": "mode",
+            "on-scroll-up": "shift_up",
+            "on-scroll-down": "shift_down"
+        }
+    },
+
+    // ─────────────────────────────
+    // AUDIO
+    // ─────────────────────────────
+
+    "pulseaudio": {
+        "format": "{icon}  {volume}%",
+        "format-muted": "󰝟  Muted",
+
+        "format-icons": {
+            "default": [
+                "",
+                "",
+                ""
+            ]
+        },
+
+        "scroll-step": 5,
+
+        "on-click": "pavucontrol",
+        "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
+    },
+
+    // ─────────────────────────────
+    // NETWORK
+    // ─────────────────────────────
+
+    "network": {
+        "format-wifi": "  {signalStrength}%",
+        "format-ethernet": "󰈀",
+        "format-disconnected": "󰖪",
+
+        "tooltip-format-wifi": "{essid}\nSignal: {signalStrength}%\nIP: {ipaddr}",
+        "tooltip-format-ethernet": "{ifname}\nIP: {ipaddr}",
+        "tooltip-format-disconnected": "Disconnected",
+
+        "on-click": "iwgtk",
+        "on-click-right": "nm-connection-editor"
+    },
+
+    // ─────────────────────────────
+    // BLUETOOTH
+    // ─────────────────────────────
+
+    "bluetooth": {
+        "format": "",
+        "format-disabled": "󰂲",
+        "format-off": "󰂲",
+        "format-on": "",
+        "format-connected": " {num_connections}",
+
+        "tooltip-format": "Bluetooth: {status}",
+        "tooltip-format-connected": "{device_enumerate}",
+
+        "on-click" : "kitty --hold sh -c 'bluetui'"
+    },
+
+    // ─────────────────────────────
+    // NOTIFICATIONS
+    // ─────────────────────────────
+
+    "custom/notifications": {
+        "format": "{}",
+        "exec": "makoctl list | wc -l",
+        "interval": 2,
+        "on-click": "makoctl dismiss --all",
+        "on-click-right": "makoctl restore",
+        "tooltip": true,
+        "tooltip-format": "Left click: clear notifications\nRight click: restore last notification"
+    },
+
+    // ─────────────────────────────
+    // MUSIC
+    // ─────────────────────────────
+
+    "mpris": {
+        "format": "{player_icon}  {dynamic}",
+        "format-paused": "󰏤  {dynamic}",
+
+        "player-icons": {
+            "default": "",
+            "spotify": ""
+        },
+
+        "dynamic-len": 35,
+        "dynamic-order": [
+            "artist",
+            "title"
+        ],
+
+        "tooltip-format": "{player}: {artist} - {title}",
+
+        "on-click": "playerctl play-pause",
+        "on-click-right": "playerctl next",
+        "on-scroll-up": "playerctl previous",
+        "on-scroll-down": "playerctl next"
+    },
+
+    // ─────────────────────────────
+    // BATTERY
+    // ─────────────────────────────
+
+    "battery": {
+        "interval": 30,
+
+        "format": "{icon}  {capacity}%",
+        "format-charging": "󰂄  {capacity}%",
+        "format-plugged": "󰂄  {capacity}%",
+
+        "format-icons": [
+            "󰁺",
+            "󰁻",
+            "󰁼",
+            "󰁽",
+            "󰁾",
+            "󰁿",
+            "󰂀",
+            "󰂁",
+            "󰂂",
+            "󰁹"
+        ],
+
+        "states": {
+            "warning": 30,
+            "critical": 15
+        },
+
+        "tooltip-format": "{capacity}%\n{timeTo}"
+    },
+
+    // ─────────────────────────────
+    // POWER
+    // ─────────────────────────────
+
+    "custom/power": {
+        "format": "⏻",
+        "tooltip": false,
+        "on-click": "wlogout"
+    },
+
+    // ─────────────────────────────
+    // SYSTEM
+    // ─────────────────────────────
+
+    "custom/system": {
+        "format": "{}",
+        "exec": "~/.config/waybar/scripts/system-info.sh",
+        "interval": 2,
+        "tooltip": "true"
+    },
+
+    // ─────────────────────────────
+    // VPN
+    // ─────────────────────────────
+
+    "custom/vpn": {
+        "format": "{}",
+        "exec": "~/.config/waybar/scripts/vpn.sh",
+        "interval": 5,
+        "on-click": "tailscale up",
+        "on-click-right": "tailscale down",
+        "tooltip": true
+    }
+}

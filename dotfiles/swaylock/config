@@ -1,0 +1,44 @@
+image=/home/diego/myNixOS/dotfiles/wallpapers/wallpaper_1.png
+
+# Fondo
+effect-blur=8x6
+
+# Reloj
+clock
+timestr=%I:%M
+datestr=%A, %d de %B
+font="JetBrains Mono"
+font-size=32
+
+# Indicador
+indicator
+indicator-radius=100
+indicator-thickness=8
+
+# Colores
+ring-color=1cffff
+inside-color=0c0c0c
+inside-clear-color=0c0c0c
+inside-ver-color=0c0c0c
+inside-wrong-color=0c0c0c
+
+line-color=1cffff
+line-clear-color=1cffff
+line-ver-color=1cffff
+line-wrong-color=ff5555
+
+key-hl-color=000000
+bs-hl-color=ff5555
+
+separator-color=1cffff
+
+text-color=ffffff
+text-clear-color=ffffff
+text-ver-color=ffffff
+text-wrong-color=ffffff
+
+ring-ver-color=1cffff
+ring-wrong-color=ff5555
+
+# Animación
+fade-in=0.2

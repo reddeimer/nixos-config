@@ -13,6 +13,7 @@
         self.nixosModules.notifications
         self.nixosModules.psysonic
         self.nixosModules.zen-browser
+        self.nixosModules.dotfiles
       ];
 
       nix.settings.experimental-features = [
