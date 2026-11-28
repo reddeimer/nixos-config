@@ -1,0 +1,6 @@
+# Enlaces que genera nix build
+result
+result-*
+
+# Entorno de direnv
+.direnv/
