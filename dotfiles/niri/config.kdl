@@ -278,10 +278,11 @@ window-rule {
     clip-to-geometry true
 }
 
-// Waybar popups (Wi-Fi with iwgtk, Bluetooth with overskride): float in the top-right corner, right under the bar.
+// Waybar popups (Wi-Fi with iwgtk, Bluetooth with overskride, sound with pavucontrol): float in the top-right corner, right under the bar.
 window-rule {
     match app-id="org.twosheds.iwgtk"
     match app-id=r#"(?i)overskride"#
+    match app-id=r#"^org\.pulseaudio\.pavucontrol$"#
 
     open-floating true
     open-focused true

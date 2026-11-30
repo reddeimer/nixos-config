@@ -79,7 +79,7 @@
 
         "scroll-step": 5,
 
-        "on-click": "pavucontrol",
+        "on-click": "~/.config/waybar/scripts/toggle-window.sh '^org\\.pulseaudio\\.pavucontrol$' pavucontrol",
         "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
     },
 
