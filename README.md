@@ -10,7 +10,6 @@
 ![niri](https://img.shields.io/badge/WM-niri-1cffff?style=for-the-badge&labelColor=0f1419)
 ![flakes](https://img.shields.io/badge/flakes-enabled-1cffff?style=for-the-badge&labelColor=0f1419)
 
-<!-- toma una captura con Ctrl+Print y guárdala como assets/screenshot.png -->
 <img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/ff76b142-cb9f-4dd0-bec2-31addd706f26" />
 
 </div>
