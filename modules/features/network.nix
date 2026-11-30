@@ -13,6 +13,9 @@
       services.tailscale.enable = true;
       services.openssh.enable = true;
 
+      # Phone integration (files, notifications, clipboard); opens ports 1714-1764
+      programs.kdeconnect.enable = true;
+
       # Open ports in the firewall.
       # networking.firewall.allowedTCPPorts = [ ... ];
       # networking.firewall.allowedUDPPorts = [ ... ];

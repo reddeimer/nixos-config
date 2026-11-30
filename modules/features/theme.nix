@@ -26,6 +26,9 @@
         noto-fonts-cjk-sans
         nerd-fonts.fira-code
         nerd-fonts.jetbrains-mono
+        # Microsoft fonts so university .docx files keep their layout
+        corefonts # Arial, Times New Roman, Courier New, Verdana...
+        vista-fonts # Calibri, Cambria, Consolas...
       ];
 
       environment.systemPackages = with pkgs; [

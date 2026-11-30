@@ -55,6 +55,7 @@
       # Applications
       claude-code
       mongodb-compass
+      dbeaver-bin
       postman
       zoom-us
       obs-studio
