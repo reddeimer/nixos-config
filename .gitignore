@@ -4,3 +4,6 @@ result-*
 
 # Entorno de direnv
 .direnv/
+
+# WIP: shared dev shells (separate flake, used via path:)
+devshells/
