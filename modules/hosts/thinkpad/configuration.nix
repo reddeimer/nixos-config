@@ -29,6 +29,7 @@
         self.nixosModules.idle
         self.nixosModules.theme
         self.nixosModules.dotfiles
+        self.nixosModules.git
 
         # Apps from other flakes
         self.nixosModules.psysonic
