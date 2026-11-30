@@ -275,18 +275,31 @@ window-rule {
     clip-to-geometry true
 }
 
+// Waybar popups (Wi-Fi with iwgtk, Bluetooth with overskride): float in the top-right corner, right under the bar.
 window-rule {
     match app-id="org.twosheds.iwgtk"
+    match app-id=r#"(?i)overskride"#
 
     open-floating true
+    open-focused true
+    default-floating-position x=8 y=8 relative-to="top-right"
 
     default-column-width {
-        proportion 0.35
+        fixed 460
     }
 
     default-window-height {
-        proportion 0.5
+        fixed 520
     }
+}
+
+// iwgtk password prompt ("Wireless network credentials"): same corner, its own size.
+window-rule {
+    match app-id="^iwgtk$"
+
+    open-floating true
+    open-focused true
+    default-floating-position x=8 y=8 relative-to="top-right"
 }
 binds {
     // Keys consist of modifiers separated by + signs, followed by an XKB key name

@@ -59,6 +59,7 @@
       syncthing
       onlyoffice-desktopeditors
       bluetui
+      overskride
       vesktop
       picard
       # Audio
