@@ -14,6 +14,7 @@
         self.nixosModules.psysonic
         self.nixosModules.zen-browser
         self.nixosModules.dotfiles
+        self.nixosModules.idle
       ];
 
       nix.settings.experimental-features = [

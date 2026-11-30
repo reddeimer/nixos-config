@@ -70,6 +70,7 @@
       # Power Menu / Lock
       wlogout
       swaylock-effects
+      swayidle
     ];
   };
 }

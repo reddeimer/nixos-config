@@ -19,7 +19,9 @@ window#waybar {
 #custom-notifications,
 #custom-system,
 #custom-vpn,
-#custom-power {
+#custom-power,
+#custom-launcher,
+#toggles {
     background: rgba(15, 20, 25, 0.82);
     margin-top: 6px;
     margin-bottom: 6px;
@@ -220,5 +222,49 @@ window#waybar {
 }
 
 #custom-vpn:hover {
+    color: #1cffff;
+}
+
+/* ─────────────────────────────
+   LAUNCHER
+   ───────────────────────────── */
+
+#custom-launcher {
+    color: #7ebae4;
+    font-size: 17px;
+    margin-left: 8px;
+    border-radius: 10px;
+    padding-left: 12px;
+    padding-right: 15px;
+}
+
+#custom-launcher:hover {
+    color: #1cffff;
+    background: rgba(28, 255, 255, 0.15);
+}
+
+/* ─────────────────────────────
+   TOGGLES (caffeine + dark mode)
+   ───────────────────────────── */
+
+#toggles {
+    margin-right: 8px;
+    border-radius: 10px;
+    padding: 0 4px;
+}
+
+#custom-idle,
+#custom-theme {
+    color: #ffffff;
+    padding: 0 8px;
+}
+
+#custom-idle.off,
+#custom-theme.dark {
+    color: #1cffff;
+}
+
+#custom-idle:hover,
+#custom-theme:hover {
     color: #1cffff;
 }

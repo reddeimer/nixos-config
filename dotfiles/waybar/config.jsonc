@@ -6,6 +6,7 @@
     "spacing": 0,
 
     "modules-left": [
+        "custom/launcher",
         "niri/workspaces",
         "mpris"
     ],
@@ -15,6 +16,7 @@
     ],
 
     "modules-right": [
+        "group/toggles",
         "custom/system",
         "custom/vpn",
         // "custom/notifications",
@@ -185,6 +187,44 @@
         },
 
         "tooltip-format": "{capacity}%\n{timeTo}"
+    },
+
+    // ─────────────────────────────
+    // LAUNCHER
+    // ─────────────────────────────
+
+    "custom/launcher": {
+        "format": "",
+        "tooltip": false,
+        "on-click": "pkill -x fuzzel || fuzzel"
+    },
+
+    // ─────────────────────────────
+    // TOGGLES (caffeine + dark mode)
+    // ─────────────────────────────
+
+    "group/toggles": {
+        "orientation": "horizontal",
+        "modules": [
+            "custom/idle",
+            "custom/theme"
+        ]
+    },
+
+    "custom/idle": {
+        "exec": "~/.config/waybar/scripts/idle.sh",
+        "return-type": "json",
+        "interval": 30,
+        "signal": 8,
+        "on-click": "~/.config/waybar/scripts/idle.sh toggle"
+    },
+
+    "custom/theme": {
+        "exec": "~/.config/waybar/scripts/theme.sh",
+        "return-type": "json",
+        "interval": 30,
+        "signal": 9,
+        "on-click": "~/.config/waybar/scripts/theme.sh toggle"
     },
 
     // ─────────────────────────────
