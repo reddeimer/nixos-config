@@ -21,7 +21,7 @@
       swaybg
       btop
       cava
-      mako
+      swaynotificationcenter
       jq
       samba
       kdePackages.kio-extras

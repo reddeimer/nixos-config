@@ -4,7 +4,7 @@
 
 **niri · waybar · cyan on black**
 
-*mi rice de NixOS en una ThinkPad L15 — todo declarativo, todo en este repo*
+*mi rice de NixOS en una ThinkPad L15 — principiante en esto*
 
 ![NixOS](https://img.shields.io/badge/NixOS-unstable-5277C3?style=for-the-badge&logo=nixos&logoColor=white)
 ![niri](https://img.shields.io/badge/WM-niri-1cffff?style=for-the-badge&labelColor=0f1419)
@@ -17,7 +17,7 @@
 
 ---
 
-## 🧩 el setup
+## El setup
 
 | | |
 |---|---|
@@ -25,7 +25,7 @@
 | 📊 **barra** | waybar, transparente con módulos flotantes |
 | 🚀 **launcher** | fuzzel |
 | 🐱 **terminal** | kitty |
-| 🔔 **notificaciones** | mako (+ avisos de wifi, bluetooth, batería y tailscale) |
+| 🔔 **notificaciones** | swaync: panel con historial, no molestar, música, volumen y brillo |
 | 🔒 **lock / logout** | swaylock-effects · wlogout |
 | 💤 **idle** | swayidle con botón de cafeína en la barra |
 | 🌐 **browser** | zen |
@@ -36,18 +36,20 @@
 | 🔤 **fuente** | JetBrainsMono Nerd Font |
 | 🎨 **acento** | `#1cffff` sobre `#0f1419` |
 
-## ✨ detallitos
+## Detallitos
 
 - 󱄅 botón de **NixOS** en la barra que abre fuzzel
 - 󰖔 **modo oscuro global** con un click: GTK, libadwaita, Qt/KDE, navegadores y Electron
 - 󰅶 **modo cafeína**: apaga swayidle para que la pantalla no se bloquee
+- 󰾅 **perfil de energía** en la barra: ahorro · balanceado · rendimiento
+- 󰂚 **centro de notificaciones** + avisos de wifi, bluetooth, batería y tailscale
 - 📶 popups de **wifi** (iwgtk) y **bluetooth** (overskride) que salen debajo de la barra
 - 📸 capturas que se copian solas y se abren en **satty** para anotar
 - 📋 historial del **portapapeles** con cliphist + fuzzel
 - 🌗 tema de cursor, Qt y SDDM definidos en un solo lugar
 - ⬆️ `nixup`: actualiza todo, muestra qué cambió y pregunta antes de aplicar
 
-## ⌨️ atajos
+## Atajos
 
 > `Super` = tecla de Windows · `Super + Shift + /` muestra todos los atajos
 
@@ -71,7 +73,7 @@
 | `Super + Alt + L` | bloquear |
 | `Super + Shift + E` | menú de apagado |
 
-## 🗂️ estructura
+## Estructura
 
 ```
 .
@@ -88,7 +90,7 @@
 │       ├── dotfiles.nix      #   enlaza dotfiles/ a ~/.config (home-manager)
 │       └── updates.nix       #   nh + nixup
 └── dotfiles/                 # configs editables en vivo, sin rebuild
-    ├── niri/  waybar/  kitty/  fuzzel/  mako/
+    ├── niri/  waybar/  kitty/  fuzzel/  swaync/
     ├── swaylock/  wlogout/  cava/  btop/
     ├── kde/                  # colores de Qt para el modo oscuro
     └── wallpapers/
@@ -96,7 +98,7 @@
 
 Los dotfiles se enlazan con `mkOutOfStoreSymlink`, así que editar `dotfiles/niri/config.kdl` se aplica al instante: no hace falta rebuild.
 
-## 🚀 instalar
+## Instalar
 
 ```bash
 git clone https://github.com/reddeimer/nixos-config ~/myNixOS
@@ -111,7 +113,7 @@ sudo nixos-rebuild switch --flake .#myThinkpad
 
 > ⚠️ hecho para mi máquina: el usuario `diego`, las rutas a `~/myNixOS` y los discos de `hardware.nix` están fijos.
 
-## 🔄 día a día
+## Día a día
 
 ```bash
 nh os switch   # aplicar cambios de la config
@@ -122,6 +124,6 @@ nixup          # actualizar todo (muestra la diferencia y pregunta antes)
 
 <div align="center">
 
-*hecho con ☕ y muchos rebuilds*
+*hecho con pereza, medio obligado, con AI un poco pero con ganas y muchos rebuilds*
 
 </div>

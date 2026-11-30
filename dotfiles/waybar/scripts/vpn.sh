@@ -1,21 +1,10 @@
 #!/usr/bin/env bash
+# Tailscale status for waybar: connected / disconnected (no IP shown).
 
-if ! command -v tailscale >/dev/null 2>&1; then
-    echo "󰦞 VPN"
-    exit
+state=$(tailscale status --json 2>/dev/null | jq -r '.BackendState' 2>/dev/null)
+
+if [ "$state" = "Running" ]; then
+    echo "󰒃 connected"
+else
+    echo "󰦞 disconnected"
 fi
-
-status=$(tailscale status --json 2>/dev/null)
-
-if [ $? -eq 0 ] && [ -n "$status" ]; then
-    backend=$(echo "$status" | jq -r '.BackendState')
-
-    if [ "$backend" = "Running" ]; then
-        ip=$(tailscale ip -4 2>/dev/null)
-
-        echo "󰒃 $ip"
-        exit
-    fi
-fi
-
-echo "󰦞 VPN"

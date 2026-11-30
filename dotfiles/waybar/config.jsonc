@@ -19,11 +19,12 @@
         "group/toggles",
         "custom/system",
         "custom/vpn",
-        // "custom/notifications",
         "pulseaudio",
         "network",
         "bluetooth",
+        "custom/power-profile",
         "battery",
+        "custom/notifications",
         "custom/power"
     ],
 
@@ -121,13 +122,37 @@
     // ─────────────────────────────
 
     "custom/notifications": {
-        "format": "{}",
-        "exec": "makoctl list | wc -l",
-        "interval": 2,
-        "on-click": "makoctl dismiss --all",
-        "on-click-right": "makoctl restore",
-        "tooltip": true,
-        "tooltip-format": "Left click: clear notifications\nRight click: restore last notification"
+        "exec": "swaync-client -swb",
+        "return-type": "json",
+        "format": "{icon}",
+        "format-icons": {
+            "notification": "󱅫",
+            "none": "󰂚",
+            "dnd-notification": "󰂛",
+            "dnd-none": "󰂛",
+            "inhibited-notification": "󱅫",
+            "inhibited-none": "󰂚",
+            "dnd-inhibited-notification": "󰂛",
+            "dnd-inhibited-none": "󰂛"
+        },
+        "escape": true,
+        "tooltip": false,
+        "on-click": "swaync-client -t -sw",
+        "on-click-right": "swaync-client -d -sw",
+        "on-click-middle": "swaync-client -C -sw"
+    },
+
+    // ─────────────────────────────
+    // POWER PROFILE
+    // ─────────────────────────────
+
+    "custom/power-profile": {
+        "exec": "~/.config/waybar/scripts/power-profile.sh",
+        "return-type": "json",
+        "interval": 30,
+        "signal": 10,
+        "on-click": "~/.config/waybar/scripts/power-profile.sh next",
+        "on-click-right": "~/.config/waybar/scripts/power-profile.sh prev"
     },
 
     // ─────────────────────────────

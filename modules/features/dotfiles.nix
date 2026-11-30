@@ -31,7 +31,7 @@
             "niri" = link "niri";
             "waybar" = link "waybar";
             "swaylock" = link "swaylock";
-            "mako" = link "mako";
+            "swaync" = link "swaync";
             "fuzzel" = link "fuzzel";
             "wlogout" = link "wlogout";
             "kitty" = link "kitty";

@@ -8,12 +8,16 @@
 
     services.upower.enable = true;
 
+    # Notification daemon + control center (package in packages.nix, config in dotfiles/swaync)
+    systemd.packages = [ pkgs.swaynotificationcenter ];
+    systemd.user.services.swaync.wantedBy = [ "graphical-session.target" ];
+
     # ==========================================
     # WIFI - NetworkManager dispatcher
     # ==========================================
 
-    environment.etc."NetworkManager/dispatcher.d/90-mako-wifi".source =
-      pkgs.writeShellScript "90-mako-wifi" ''
+    environment.etc."NetworkManager/dispatcher.d/90-wifi-notify".source =
+      pkgs.writeShellScript "90-wifi-notify" ''
         interface="$1"
         status="$2"
 
@@ -53,8 +57,8 @@
     # BLUETOOTH
     # ==========================================
 
-    systemd.user.services.mako-bluetooth-notifications = {
-      description = "Bluetooth notifications for Mako";
+    systemd.user.services.bluetooth-notifications = {
+      description = "Bluetooth notifications";
 
       wantedBy = [ "graphical-session.target" ];
       after = [ "graphical-session.target" ];
@@ -120,8 +124,8 @@
     # BATERÍA
     # ==========================================
 
-    systemd.user.services.mako-battery-notifications = {
-      description = "Battery notifications for Mako";
+    systemd.user.services.battery-notifications = {
+      description = "Battery notifications";
 
       wantedBy = [ "graphical-session.target" ];
       after = [ "graphical-session.target" ];
@@ -222,8 +226,8 @@
       '';
     };
 
-    systemd.user.services.mako-tailscale-notifications = {
-      description = "Tailscale notifications for Mako";
+    systemd.user.services.tailscale-notifications = {
+      description = "Tailscale notifications";
       wantedBy = [ "graphical-session.target" ];
       after = [ "graphical-session.target" ];
 
