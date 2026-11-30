@@ -259,9 +259,17 @@ window#waybar {
     padding: 0 8px;
 }
 
-#custom-idle.off,
-#custom-theme.dark {
+/* Caffeine on: screen never locks or turns off */
+#custom-idle.off {
     color: #1cffff;
+}
+
+#custom-theme.light {
+    color: #f9e2af;
+}
+
+#custom-theme.dark {
+    color: #b4befe;
 }
 
 #custom-idle:hover,

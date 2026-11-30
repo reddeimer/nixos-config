@@ -23,7 +23,6 @@
       cava
       mako
       jq
-      wofi
       samba
       kdePackages.kio-extras
       xwayland-satellite
@@ -58,7 +57,6 @@
       tailscale
       syncthing
       onlyoffice-desktopeditors
-      bluetui
       overskride
       vesktop
       picard

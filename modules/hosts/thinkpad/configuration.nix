@@ -15,6 +15,7 @@
         self.nixosModules.zen-browser
         self.nixosModules.dotfiles
         self.nixosModules.idle
+        self.nixosModules.theme
       ];
 
       nix.settings.experimental-features = [
