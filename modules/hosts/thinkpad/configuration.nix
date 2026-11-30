@@ -16,6 +16,7 @@
         self.nixosModules.dotfiles
         self.nixosModules.idle
         self.nixosModules.theme
+        self.nixosModules.sddm
       ];
 
       nix.settings.experimental-features = [
@@ -107,9 +108,7 @@
       # Enable the xwayland service
       programs.xwayland.enable = true;
 
-      # Enable the KDE Plasma Desktop Environment.
-      services.displayManager.sddm.enable = true;
-      # services.desktopManager.plasma6.enable = true;
+      # Login screen: SDDM with the astronaut theme (modules/features/sddm.nix)
 
       # Enable CUPS to print documents.
       services.printing.enable = true;
@@ -140,6 +139,7 @@
         extraGroups = [
           "networkmanager"
           "wheel"
+          "docker"
         ];
       };
 
@@ -177,6 +177,30 @@
 
       # Automount USB drives (used by udiskie)
       services.udisks2.enable = true;
+
+      # BIOS and firmware updates (fwupdmgr refresh && fwupdmgr update)
+      services.fwupd.enable = true;
+
+      # Docker
+      virtualisation.docker.enable = true;
+
+      # Per-project environments: `use flake` in an .envrc loads the dev shell on cd
+      programs.direnv = {
+        enable = true;
+        nix-direnv.enable = true;
+      };
+
+      # Clipboard history daemon for cliphist (picker: Mod+Ctrl+V in niri)
+      systemd.user.services.cliphist = {
+        description = "Clipboard history (cliphist)";
+        wantedBy = [ "graphical-session.target" ];
+        partOf = [ "graphical-session.target" ];
+        after = [ "graphical-session.target" ];
+        serviceConfig = {
+          ExecStart = "${pkgs.wl-clipboard}/bin/wl-paste --watch ${pkgs.cliphist}/bin/cliphist store";
+          Restart = "on-failure";
+        };
+      };
 
       # Polkit agent for graphical admin password prompts
       systemd.user.services.polkit-gnome-authentication-agent-1 = {

@@ -39,6 +39,12 @@
       unrar
       p7zip
       mpv
+      ripgrep
+      fd
+      bat
+      eza
+      lazygit
+      yazi
       # Programming Languages
       go
       rustup
@@ -60,6 +66,17 @@
       overskride
       vesktop
       picard
+      papers
+      loupe
+      zathura
+      imv
+      gnome-disk-utility
+      gnome-calculator
+      # Screenshots and clipboard history
+      grim
+      slurp
+      satty
+      cliphist
       # Audio
       pavucontrol
       playerctl

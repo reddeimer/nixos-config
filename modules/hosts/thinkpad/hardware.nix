@@ -43,6 +43,9 @@
         { device = "/dev/disk/by-uuid/f700b3e7-2567-4b34-b3cd-89630e9bc689"; }
       ];
 
+      # Resume from hibernation using the swap partition
+      boot.resumeDevice = "/dev/disk/by-uuid/f700b3e7-2567-4b34-b3cd-89630e9bc689";
+
       nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
       hardware.cpu.amd.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;
     };
