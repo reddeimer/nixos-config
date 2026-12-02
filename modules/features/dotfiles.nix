@@ -33,6 +33,7 @@
             "swaylock" = link "swaylock";
             "swaync" = link "swaync";
             "fuzzel" = link "fuzzel";
+            "fastfetch" = link "fastfetch";
             "wlogout" = link "wlogout";
             "kitty" = link "kitty";
             "cava" = link "cava";

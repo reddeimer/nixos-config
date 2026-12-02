@@ -98,13 +98,16 @@ layout {
 
         // Color of the ring on the active monitor.
         // active-color "#7fc8ff"
-        active-color "1cffff"
+        active-color "#1cffff"
 
         // Color of the ring on inactive monitors.
         //
         // The focus ring only draws around the active window, so the only place
         // where you can see its inactive-color is on other monitors.
-        inactive-color "#505050"
+        inactive-color "#666666"
+
+        // Color of the ring around windows that request your attention.
+        urgent-color "#f38ba8"
 
         // You can also use gradients. They take precedence over solid colors.
         // Gradients are rendered the same as CSS linear-gradient(angle, from, to).
@@ -129,11 +132,11 @@ layout {
         off
 
         width 4
-        active-color "#ffc87f"
-        inactive-color "#505050"
+        active-color "#1cffff"
+        inactive-color "#666666"
 
         // Color of the border around windows that request your attention.
-        urgent-color "#9b0000"
+        urgent-color "#f38ba8"
 
         // Gradients can use a few different interpolation color spaces.
         // For example, this is a pastel rainbow gradient via in="oklch longer hue".
@@ -191,6 +194,11 @@ layout {
         // top 64
         // bottom 64
     }
+
+    // Where a dragged window will be placed: translucent main cyan
+    insert-hint {
+        color "#1cffff40"
+    }
 }
 
 // Add lines like this to spawn processes at startup.
@@ -204,6 +212,20 @@ spawn-at-startup "swaybg" "-i" "/home/diego/myNixOS/dotfiles/wallpapers/wallpape
 
 // To run a shell command (with variables, pipes, etc.), use spawn-sh-at-startup:
 // spawn-sh-at-startup "qs -c ~/source/qs/MyAwesomeShell"
+
+// Colors follow the waybar palette: main cyan #1cffff, muted #666666, red #f38ba8, bg #101010
+overview {
+    // Behind the zoomed-out workspaces (Mod+O), same dark background as kitty
+    backdrop-color "#101010"
+}
+
+recent-windows {
+    // Alt+Tab switcher highlight
+    highlight {
+        active-color "#1cffff"
+        urgent-color "#f38ba8"
+    }
+}
 
 hotkey-overlay {
     // Uncomment this line to disable the "Important Hotkeys" pop-up at startup.
