@@ -267,10 +267,10 @@
     // ─────────────────────────────
 
     "custom/system": {
-        "format": "{}",
         "exec": "~/.config/waybar/scripts/system-info.sh",
+        "return-type": "json",
         "interval": 2,
-        "tooltip": "true"
+        "tooltip": true
     },
 
     // ─────────────────────────────
@@ -281,8 +281,7 @@
         "format": "{}",
         "exec": "~/.config/waybar/scripts/vpn.sh",
         "interval": 5,
-        "on-click": "tailscale up",
-        "on-click-right": "tailscale down",
+        "on-click": "~/.config/waybar/scripts/toggle-window.sh '^dev\\.diego\\.TailscalePanel$' tailscale-panel",
         "tooltip": true
     }
 }
