@@ -4,9 +4,11 @@
   flake.nixosModules.git =
     { ... }:
     {
-      # Git identity chosen by the repo's remote:
-      #   remote on github.com/reddeimer/...  -> personal identity
-      #   anything else                       -> university identity (default)
+      # Git identity (user + GitHub account used by git-credential-manager):
+      #   repo under ~/Universidad/            -> university identity (wins over everything)
+      #   repo under ~/Projects/               -> personal identity
+      #   elsewhere, remote on github.com/reddeimer/... -> personal identity
+      #   anything else                        -> university identity (default)
       # Names and emails live outside this repo, in ~/.config/git/personal and ~/.config/git/uni:
       #   [user]
       #       name = ...
@@ -38,6 +40,15 @@
           {
             condition = "hasconfig:remote.*.url:git@github.com:reddeimer/**";
             path = "~/.config/git/personal";
+          }
+          {
+            condition = "gitdir:~/Projects/";
+            path = "~/.config/git/personal";
+          }
+          # Last, so a university folder always uses the university account
+          {
+            condition = "gitdir:~/Universidad/";
+            path = "~/.config/git/uni";
           }
         ];
       };
