@@ -1,0 +1,52 @@
+# Interactive zsh config, sourced from the ~/.zshrc that home-manager generates
+# (modules/features/shell.nix: plugins, history, starship prompt, fzf, zoxide).
+# Edits apply to new shells, no rebuild needed.
+
+# uv/rustup installers put their binaries in ~/.local/bin
+[[ -f ~/.local/bin/env ]] && . ~/.local/bin/env
+
+# Theme colors for fzf, autosuggestions and syntax highlighting (dotfiles/themes, Mod+T)
+[[ -f ~/myNixOS/dotfiles/themes/current/shell.zsh ]] && . ~/myNixOS/dotfiles/themes/current/shell.zsh
+
+# ───────────── options ─────────────
+
+setopt AUTO_CD                  # type a directory name to cd into it
+setopt AUTO_PUSHD PUSHD_IGNORE_DUPS PUSHD_SILENT  # `cd -<Tab>` lists recent directories
+setopt INTERACTIVE_COMMENTS     # allow # comments on the command line
+setopt NO_BEEP
+
+# ───────────── completion ─────────────
+
+zstyle ':completion:*' menu select                  # Tab cycles through a highlighted menu
+zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}' 'r:|[._-]=* r:|=*'  # case-insensitive, partial
+zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
+zstyle ':completion:*' group-name ''
+zstyle ':completion:*' use-cache on
+zstyle ':completion:*' cache-path ~/.cache/zsh/completion
+
+# ───────────── keys (emacs mode) ─────────────
+
+bindkey -e
+bindkey '^[[1;5C' forward-word        # Ctrl+Right
+bindkey '^[[1;5D' backward-word       # Ctrl+Left
+bindkey '^[[H'    beginning-of-line   # Home
+bindkey '^[[F'    end-of-line         # End
+bindkey '^[[3~'   delete-char         # Delete
+bindkey '^H'      backward-kill-word  # Ctrl+Backspace
+bindkey '^[[3;5~' kill-word           # Ctrl+Delete
+
+# ───────────── aliases ─────────────
+
+alias ls='eza --icons=auto --group-directories-first'
+alias ll='ls -l --git'
+alias la='ll -a'
+alias lt='eza --tree --level=2 --icons=auto'
+alias cat='bat -pp'                   # cat with syntax highlighting (no pager, no decorations)
+alias grep='grep --color=auto'
+alias ..='cd ..'
+alias ...='cd ../..'
+alias lg='lazygit'
+alias rebuild='nh os switch'          # build + switch the system (NH_OS_FLAKE points at this repo)
+
+# bat (and the `cat` alias) uses the terminal's colors, so it follows the theme
+export BAT_THEME=ansi

@@ -24,6 +24,7 @@
 | 📊 **barra** | waybar, transparente con módulos flotantes |
 | 🚀 **launcher** | fuzzel |
 | 🐱 **terminal** | kitty |
+| 🐚 **shell** | zsh + starship · autosugerencias, resaltado, fzf, zoxide |
 | 🔔 **notificaciones** | swaync: panel con historial, no molestar, música, volumen y brillo |
 | 🔒 **lock / logout** | swaylock-effects · wlogout |
 | 💤 **idle** | swayidle con botón de cafeína en la barra |
@@ -88,11 +89,13 @@
 │       ├── niri.nix  waybar.nix  sddm.nix  theme.nix  idle.nix
 │       ├── audio.nix  bluetooth.nix  network.nix  laptop.nix
 │       ├── dev.nix  clipboard.nix  polkit.nix  notifications.nix
+│       ├── shell.nix         #   zsh, starship, fzf, zoxide
 │       ├── dotfiles.nix      #   enlaza dotfiles/ a ~/.config (home-manager)
 │       └── updates.nix       #   nh + nixup
 └── dotfiles/                 # configs editables en vivo, sin rebuild
     ├── niri/  waybar/  kitty/  fuzzel/  swaync/
     ├── swaylock/  wlogout/  cava/  btop/
+    ├── zsh/                  # alias, opciones y atajos (zshrc)
     ├── kde/                  # colores de Qt para el modo oscuro
     ├── themes/               # paletas, plantillas y theme.py (ver abajo)
     └── wallpapers/
@@ -110,7 +113,7 @@ themes/theme.py apply dusk              # aplicar uno
 themes/theme.py from-image foto.png mar # crear palettes/mar.conf a partir de una imagen
 ```
 
-La config de swaylock y fastfetch también es plantilla (`themes/templates/`): sus archivos en `dotfiles/` son enlaces a lo generado.
+El prompt (starship), los colores de fzf y del resaltado de zsh también salen del tema. La config de swaylock, fastfetch y starship también es plantilla (`themes/templates/`): sus archivos en `dotfiles/` son enlaces a lo generado.
 
 ## Instalar
 
