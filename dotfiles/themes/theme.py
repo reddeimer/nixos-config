@@ -8,11 +8,16 @@ Layout (all under dotfiles/themes/):
                        apps include these files from their own configs
 
 Usage:
-  theme.py menu                      pick a theme with fuzzel (bound to Mod+T)
+  theme.py menu                      pick a theme with fuzzel (bound to Mod+T); it also offers
+                                     "New theme from ..." for every wallpaper without a theme
   theme.py apply [id] [--no-reload]  render a theme (default: the current one) and reload apps
   theme.py list                      list theme ids
   theme.py current                   print the current theme id
-  theme.py from-image IMG ID [NAME]  generate palettes/ID.conf from a wallpaper's colors
+  theme.py from-image IMG [NAME]     generate a palette from a wallpaper's colors (images from
+                                     elsewhere are copied into dotfiles/wallpapers first)
+
+New theme: drop an image (png/jpg/webp) into dotfiles/wallpapers, press Mod+T and pick
+"New theme from <file>". Colors can be tweaked afterwards in palettes/<id>.conf.
 
 Placeholders: {{accent}} -> #1cffff, {{accent.hex}} -> 1cffff, {{accent.rgb}} -> 28, 255, 255,
 {{accent.ansi}} -> 28;255;255 (for "38;2;..." escape codes), {{accent.csv}} -> 28,255,255 (KDE),
@@ -33,6 +38,7 @@ PALETTES = ROOT / "palettes"
 TEMPLATES = ROOT / "templates"
 CURRENT = ROOT / "current"
 WALLPAPERS = ROOT.parent / "wallpapers"
+IMAGE_TYPES = {".png", ".jpg", ".jpeg", ".webp"}
 DEFAULT = "cyan"
 
 # Every palette must define these. See palettes/cyan.conf for what each one is used for.
@@ -186,18 +192,48 @@ def notify(text, changed):
 
 # ───────────── menu ─────────────
 
+def unused_wallpapers():
+    """Images in dotfiles/wallpapers that no theme uses as its wallpaper yet."""
+    used = {Path(load_palette(t)["wallpaper"]).name for t in list_themes()}
+    return sorted(f for f in WALLPAPERS.iterdir()
+                  if f.suffix.lower() in IMAGE_TYPES and f.name not in used)
+
+
+def fuzzel(rows, prompt, *extra):
+    result = subprocess.run(["fuzzel", "--dmenu", "--prompt", prompt, *extra],
+                            input="\n".join(rows), capture_output=True, text=True)
+    return result.stdout.strip() if result.returncode == 0 else ""
+
+
 def menu():
     current = current_theme()
     themes = list_themes()
-    names = {t: load_palette(t)["name"] for t in themes}
-    rows = [f"{'●' if t == current else ' '}  {names[t]}" for t in themes]
-    result = subprocess.run(
-        ["fuzzel", "--dmenu", "--index", "--prompt", "Theme ❯  ", "--lines", str(len(rows))],
-        input="\n".join(rows), capture_output=True, text=True,
-    )
-    if result.returncode != 0 or not result.stdout.strip():
+    new = unused_wallpapers()
+    rows = [f"{'●' if t == current else ' '}  {load_palette(t)['name']}" for t in themes]
+    rows += [f"󰸉  New theme from {f.name}" for f in new]
+    picked = fuzzel(rows, "Theme ❯  ", "--index", "--lines", str(len(rows)))
+    if not picked or int(picked) < 0:
         return
-    apply(themes[int(result.stdout.strip())])
+    i = int(picked)
+    if i < len(themes):
+        apply(themes[i])
+        return
+    image = new[i - len(themes)]
+    name = fuzzel([], "Name ❯  ", "--prompt-only", "Name ❯  ", "--search", default_name(image))
+    if name:
+        apply(from_image(image, name))
+
+
+def default_name(image):
+    return re.sub(r"[_-]+", " ", Path(image).stem).strip().title()
+
+
+def new_theme_id(name):
+    base = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-") or "theme"
+    theme_id, n = base, 2
+    while (PALETTES / f"{theme_id}.conf").exists():
+        theme_id, n = f"{base}-{n}", n + 1
+    return theme_id
 
 
 # ───────────── palette from an image ─────────────
@@ -233,8 +269,17 @@ def image_colors(image):
     return [(c / total, *hls(h)) for c, h in colors]
 
 
-def from_image(image, theme_id, name=None):
+def from_image(image, name=None):
+    """Write palettes/<id>.conf from the image's colors and return the new theme id."""
     image = Path(image).expanduser().resolve()
+    if image.parent != WALLPAPERS:
+        # Keep every theme's wallpaper inside the repo
+        target = WALLPAPERS / image.name
+        if not target.exists():
+            shutil.copy2(image, target)
+        image = target
+    name = name or default_name(image)
+    theme_id = new_theme_id(name)
     colors = image_colors(image)
 
     # Background hue: the most common dark color, kept very dark and only slightly tinted
@@ -276,15 +321,16 @@ def from_image(image, theme_id, name=None):
     for i, c in enumerate(ansi):
         h, l, s = hls(c)
         p[f"color{i}"] = c
-        p[f"color{i + 8}"] = to_hex(h, min(l + 0.1, 0.95), s) if i else p["muted"]
+        # Bright variant: lighter, but light colors don't wash out to white
+        p[f"color{i + 8}"] = to_hex(h, l + (0.95 - l) * 0.35, s) if i else p["muted"]
     p["color15"] = "#ffffff"
 
     lines = [
-        f"# {name or theme_id.title()}: generated from {image.name} by `theme.py from-image`.",
+        f"# {name}: generated from {image.name} by `theme.py from-image`.",
         "# Tweak anything by hand; see palettes/cyan.conf for what each color is used for.",
         "",
-        f"name = {name or theme_id.title()}",
-        f"wallpaper = {image.name if image.parent == WALLPAPERS else image}",
+        f"name = {name}",
+        f"wallpaper = {image.name}",
         "",
         *[f"{k} = {p[k]}" for k in ROLES],
         "",
@@ -292,6 +338,7 @@ def from_image(image, theme_id, name=None):
     out = PALETTES / f"{theme_id}.conf"
     out.write_text("\n".join(lines))
     print(f"wrote {out}")
+    return theme_id
 
 
 # ───────────── main ─────────────
@@ -307,7 +354,7 @@ def main(argv):
         print("\n".join(list_themes()))
     elif cmd == "current":
         print(current_theme())
-    elif cmd == "from-image" and len(args) in (2, 3):
+    elif cmd == "from-image" and len(args) in (1, 2):
         from_image(*args)
     else:
         sys.exit(__doc__)
