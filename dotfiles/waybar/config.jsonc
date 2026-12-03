@@ -213,7 +213,14 @@
             "critical": 15
         },
 
-        "tooltip-format": "{capacity}%\n{timeTo}"
+        // Tooltip per status ({time} uses format-time, {power} is the current draw in W)
+        "format-time": "{H} h {M} min",
+        "tooltip-format": "{capacity}%\n{timeTo}",
+        "tooltip-format-discharging": "{capacity}% · usando {power:.1f} W\nQuedan {time}",
+        "tooltip-format-charging": "{capacity}% · cargando a {power:.1f} W\nCarga completa en {time}",
+        // Plugged in but not charging: the charge limit (modules/features/laptop.nix) is holding it
+        "tooltip-format-plugged": "{capacity}% · conectado, sin cargar\nLímite de carga activo: usa la corriente, no la batería",
+        "tooltip-format-full": "{capacity}% · carga completa, conectado"
     },
 
     // ─────────────────────────────

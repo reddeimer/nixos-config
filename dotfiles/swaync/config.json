@@ -37,6 +37,9 @@
     "dnd",
     "volume",
     "backlight",
+    "buttons-grid#charge",
+    "slider#power",
+    "label#power",
     "notifications"
   ],
   "widget-config": {
@@ -57,6 +60,31 @@
     "backlight": {
       "label": "󰃟",
       "device": "amdgpu_bl1"
+    },
+    "buttons-grid#charge": {
+      "buttons-per-row": 1,
+      "actions": [
+        {
+          "label": "󰂅  Carga completa (100%)",
+          "type": "toggle",
+          "command": "/home/diego/.config/swaync/scripts/quick-settings.sh full-charge toggle",
+          "update-command": "/home/diego/.config/swaync/scripts/quick-settings.sh full-charge"
+        }
+      ]
+    },
+    "slider#power": {
+      "label": "󰾅",
+      "min": 0,
+      "max": 2,
+      "min_limit": 0,
+      "max_limit": 2,
+      "value_scale": 0,
+      "cmd_getter": "/home/diego/.config/swaync/scripts/quick-settings.sh profile",
+      "cmd_setter": "/home/diego/.config/swaync/scripts/quick-settings.sh profile $value"
+    },
+    "label#power": {
+      "text": "Ahorro                 Equilibrio            Rendimiento",
+      "max-lines": 1
     }
   }
 }

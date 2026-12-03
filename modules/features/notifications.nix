@@ -220,6 +220,19 @@
                     "La batería alcanzó el $percentage%."
             fi
 
+            # ==================================
+            # Carga completa: 100% (solo con el límite quitado desde swaync)
+            # ==================================
+
+            if [ "$previous_percentage" -lt 100 ] &&
+               [ "$percentage" -ge 100 ]; then
+
+                ${pkgs.libnotify}/bin/notify-send \
+                    -i battery-full-charged \
+                    "Batería al 100%" \
+                    "Carga completa. Puedes volver a activar el límite en el centro de notificaciones."
+            fi
+
             previous_percentage="$percentage"
             previous_state="$state"
         done

@@ -443,13 +443,29 @@ notificationwindow, blankwindow {
   /* Change player side buttons insensitive */
 }
 
-/* Buttons widget */
-.widget-buttons-grid flowboxchild > button {
-  border-radius: var(--border-radius);
+/* Buttons widget: quick settings under the brightness slider (full charge, power profile) */
+.widget-buttons-grid {
+  padding: 2px 8px;
 }
 
-.widget-buttons-grid flowboxchild > button.toggle:checked {
-  /* style given to the active toggle button */
+.widget-buttons-grid flowboxchild > button {
+  border-radius: var(--border-radius);
+  border: 1px solid alpha(@accent, 0.2);
+  background: var(--noti-bg-darker);
+  color: var(--text-color);
+  padding: 8px;
+}
+
+.widget-buttons-grid flowboxchild > button:hover {
+  border-color: alpha(@accent, 0.5);
+  color: @accent;
+}
+
+.widget-buttons-grid flowboxchild > button.toggle:checked,
+.widget-buttons-grid flowboxchild > button.active {
+  background: alpha(@accent, 0.15);
+  border-color: @accent;
+  color: @accent;
 }
 
 /* Menubar widget */
@@ -575,12 +591,33 @@ notificationwindow, blankwindow {
 /* Do-not-disturb switch and sliders in the accent */
 .widget-dnd switch:checked,
 .widget-volume trough highlight,
-.widget-backlight trough highlight {
+.widget-backlight trough highlight,
+.widget-slider trough highlight {
   background: @accent;
 }
 
 .widget-volume > label,
-.widget-backlight > label {
+.widget-backlight > label,
+.widget-slider > label {
   font-size: 16px;
   color: @accent;
+}
+
+/* Power profile slider legend: Ahorro · Equilibrio · Rendimiento under the 3 stops.
+   The words are placed with spaces in config.json (monospace font); margin-left lines
+   "Ahorro" up with the slider's left end. */
+.widget-slider {
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+.widget-label {
+  margin-top: 0;
+  padding-top: 0;
+}
+
+.widget-label > label {
+  font-size: 11px;
+  color: var(--text-color-disabled);
+  margin: 0 0 0 11px;
 }
