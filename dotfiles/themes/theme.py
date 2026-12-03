@@ -154,6 +154,8 @@ def reload_apps(values, wallpaper_changed):
     run("pkill", "-USR1", "-f", "(^|/)kitty( |$)")  # kitty: reload config in every window
     run("pkill", "-USR2", "-f", "(^|/)waybar( |$)")  # waybar: reload config + style
     run("swaync-client", "--reload-css")
+    # tmux: whole config, so continuum re-hooks into the new status-right
+    run("tmux", "source-file", "-q", str(Path.home() / ".config/tmux/tmux.conf"))
     run("pkill", "-USR2", "-f", "(^|/)btop( |$)")   # btop: reload config + theme
     run("pkill", "-USR2", "-f", "(^|/)cava( |$)")   # cava: reload colors
     # Dolphin & other Qt apps: re-apply the Breeze scheme of the current mode with the new colors

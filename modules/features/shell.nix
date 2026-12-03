@@ -14,6 +14,12 @@
       };
       users.users.diego.shell = pkgs.zsh;
 
+      # tmux plugins, sourced at the end of dotfiles/tmux/tmux.conf (their settings live there)
+      environment.etc."tmux/plugins.conf".text = ''
+        run-shell ${pkgs.tmuxPlugins.resurrect.rtp}
+        run-shell ${pkgs.tmuxPlugins.continuum.rtp}
+      '';
+
       home-manager.users.diego =
         { config, ... }:
         let

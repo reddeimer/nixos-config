@@ -46,6 +46,7 @@ alias grep='grep --color=auto'
 alias ..='cd ..'
 alias ...='cd ../..'
 alias lg='lazygit'
+alias t='tmux new -A -s main'      # enter (or create) the main tmux session
 alias rebuild='nh os switch'          # build + switch the system (NH_OS_FLAKE points at this repo)
 
 # bat (and the `cat` alias) uses the terminal's colors, so it follows the theme
