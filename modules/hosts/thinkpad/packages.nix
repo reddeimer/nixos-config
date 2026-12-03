@@ -14,7 +14,6 @@
       clipboard-jh
       wl-clipboard
       brightnessctl
-      polkit_gnome
       kdePackages.dolphin
       kitty
       fuzzel
