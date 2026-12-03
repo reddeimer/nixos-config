@@ -5,8 +5,21 @@
 # uv/rustup installers put their binaries in ~/.local/bin
 [[ -f ~/.local/bin/env ]] && . ~/.local/bin/env
 
-# Theme colors for fzf, autosuggestions and syntax highlighting (dotfiles/themes, Mod+T)
-[[ -f ~/myNixOS/dotfiles/themes/current/shell.zsh ]] && . ~/myNixOS/dotfiles/themes/current/shell.zsh
+# Theme colors for fzf, autosuggestions and syntax highlighting (dotfiles/themes, Mod+T).
+# Re-read before each prompt when the theme changed, so open shells follow the switch too.
+zmodload -F zsh/stat b:zstat
+_theme_zsh=~/myNixOS/dotfiles/themes/current/shell.zsh
+_theme_mtime=0
+_theme_reload() {
+  [[ -f $_theme_zsh ]] || return
+  local mtime=$(zstat +mtime -- $_theme_zsh 2>/dev/null)
+  [[ $mtime == $_theme_mtime ]] && return
+  _theme_mtime=$mtime
+  . $_theme_zsh
+}
+_theme_reload
+autoload -Uz add-zsh-hook
+add-zsh-hook precmd _theme_reload
 
 # ───────────── options ─────────────
 

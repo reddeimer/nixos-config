@@ -149,7 +149,7 @@ def run(*cmd):
 def reload_apps(values, wallpaper_changed):
     # niri reloads on its own: it watches included files (current/niri.kdl).
     # fuzzel, wlogout, swaylock and fastfetch read their config on every launch,
-    # starship on every prompt; zsh colors (shell.zsh) apply to new shells.
+    # starship and zsh colors (shell.zsh, re-read by dotfiles/zsh/zshrc) on every prompt.
     # Match on the command line: on NixOS the process names are ".kitty-wrapped" etc.
     run("pkill", "-USR1", "-f", "(^|/)kitty( |$)")  # kitty: reload config in every window
     run("pkill", "-USR2", "-f", "(^|/)waybar( |$)")  # waybar: reload config + style
