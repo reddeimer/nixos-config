@@ -47,18 +47,23 @@
 
     "clock": {
         "format": "{:%I:%M %p}",
-        "tooltip-format": "<big>{:%A, %B %d}</big>\n<tt>{calendar}</tt>",
+        "tooltip-format": "<span size='large' color='#1cffff'><b>{:%A, %d %B %Y}</b></span>\n\n<tt>{calendar}</tt>\n\n<span size='small' color='#6e7681'>click: abrir calendario · scroll: cambiar mes</span>",
         "calendar": {
             "mode": "month",
-            "mode-mon-col": 3, "weeks-pos": "right",
             "on-scroll": 1,
-            "on-click-right": "mode"
+            "format": {
+                "months":   "<span color='#1cffff'><b>{}</b></span>",
+                "days":     "<span color='#e6edf3'>{}</span>",
+                "weekdays": "<span color='#6e7681'><b>{}</b></span>",
+                "today":    "<span background='#1cffff' color='#0d1117'><b>{}</b></span>"
+            }
         },
         "actions": {
-            "on-click": "mode",
             "on-scroll-up": "shift_up",
             "on-scroll-down": "shift_down"
-        }
+        },
+        // Popup styled like the swaync control center (dotfiles/waybar/scripts/calendar-panel.py)
+        "on-click": "calendar-panel"
     },
 
     // ─────────────────────────────
