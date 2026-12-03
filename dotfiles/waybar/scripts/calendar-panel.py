@@ -7,6 +7,7 @@
 
 import calendar
 import locale
+import os
 from datetime import date, datetime, timedelta
 
 import gi
@@ -18,6 +19,18 @@ from gi.repository import Gdk, GLib, Gtk  # noqa: E402
 from gi.repository import Gtk4LayerShell as LayerShell  # noqa: E402
 
 APP_ID = "dev.diego.CalendarPanel"
+
+# Colors (@accent, @surface...) come from the active theme, see dotfiles/themes/theme.py.
+# Read on every start, so switching themes only needs the app restarted.
+THEME_CSS = os.path.expanduser("~/myNixOS/dotfiles/themes/current/colors.css")
+
+
+def theme_css():
+    try:
+        with open(THEME_CSS) as f:
+            return f.read()
+    except OSError:
+        return ""
 WIDTH = 380
 
 try:
@@ -28,58 +41,58 @@ except locale.Error:
 CSS = """
 * {
   font-family: "JetBrainsMono Nerd Font";
-  color: rgb(230, 237, 243);
+  color: @fg;
 }
 
 window.cover { background: transparent; }
 window.panel { background: transparent; }
 
 .control-center {
-  background: rgba(13, 17, 23, 0.94);
-  border: 1px solid rgba(28, 255, 255, 0.35);
+  background: alpha(@surface, 0.94);
+  border: 1px solid alpha(@accent, 0.35);
   border-radius: 10px;
   padding: 8px;
 }
 
 /* title row, same as swaync's widget-title */
 .title { margin: 8px; padding: 8px; }
-.title > label { color: #1cffff; font-weight: bold; font-size: 1.5rem; }
+.title > label { color: @accent; font-weight: bold; font-size: 1.5rem; }
 .title button, .nav button {
   background: transparent;
-  border: 1px solid rgba(28, 255, 255, 0.2);
+  border: 1px solid alpha(@accent, 0.2);
   border-radius: 10px;
   box-shadow: none;
   padding: 2px 12px;
   min-height: 0;
 }
 .title button:hover, .nav button:hover {
-  color: #1cffff;
-  border-color: rgba(28, 255, 255, 0.5);
-  background: rgba(28, 255, 255, 0.08);
+  color: @accent;
+  border-color: alpha(@accent, 0.5);
+  background: alpha(@accent, 0.08);
 }
 .title button label, .nav button label { color: inherit; }
 
 /* cards, like swaync's notifications */
 .card {
-  background: rgba(13, 17, 23, 0.95);
-  border: 1px solid rgba(28, 255, 255, 0.25);
+  background: alpha(@surface, 0.95);
+  border: 1px solid alpha(@accent, 0.25);
   border-radius: 10px;
   margin: 6px 12px;
   padding: 14px;
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.3), 0 1px 3px 1px rgba(0, 0, 0, 0.7);
 }
 
-.clock { font-size: 44px; font-weight: bold; color: #1cffff; }
-.clock-ampm { font-size: 16px; font-weight: bold; color: rgba(28, 255, 255, 0.7); margin-bottom: 8px; }
+.clock { font-size: 44px; font-weight: bold; color: @accent; }
+.clock-ampm { font-size: 16px; font-weight: bold; color: alpha(@accent, 0.7); margin-bottom: 8px; }
 .date { font-size: 14px; }
-.dim { color: rgb(110, 118, 129); }
+.dim { color: @muted; }
 
 .nav { margin-bottom: 10px; }
 .nav .month { font-size: 15px; font-weight: bold; }
 .nav button { padding: 2px 8px; }
 
-.weekday { font-size: 12px; font-weight: bold; color: rgb(110, 118, 129); margin-bottom: 4px; }
-.weekday.weekend { color: rgba(28, 255, 255, 0.55); }
+.weekday { font-size: 12px; font-weight: bold; color: @muted; margin-bottom: 4px; }
+.weekday.weekend { color: alpha(@accent, 0.55); }
 
 .day {
   background: transparent;
@@ -91,15 +104,15 @@ window.panel { background: transparent; }
   padding: 0;
 }
 .day label { font-size: 13px; color: inherit; }
-.day:hover { background: rgb(22, 30, 38); border-color: rgba(28, 255, 255, 0.25); }
-.day.weekend { color: rgba(28, 255, 255, 0.75); }
-.day.other { color: rgb(70, 76, 86); }
-.day.selected { border-color: rgba(28, 255, 255, 0.6); background: rgba(28, 255, 255, 0.08); }
-.day.today { background: #1cffff; border-color: #1cffff; }
-.day.today label { color: rgb(13, 17, 23); font-weight: bold; }
+.day:hover { background: @surface-hover; border-color: alpha(@accent, 0.25); }
+.day.weekend { color: alpha(@accent, 0.75); }
+.day.other { color: alpha(@muted, 0.6); }
+.day.selected { border-color: alpha(@accent, 0.6); background: alpha(@accent, 0.08); }
+.day.today { background: @accent; border-color: @accent; }
+.day.today label { color: @on-accent; font-weight: bold; }
 
 .info-title { font-weight: bold; font-size: 14px; }
-.info { font-size: 12px; color: rgb(110, 118, 129); }
+.info { font-size: 12px; color: @muted; }
 """
 
 
@@ -325,7 +338,7 @@ class App(Gtk.Application):
             self.quit()
             return
         provider = Gtk.CssProvider()
-        provider.load_from_string(CSS)
+        provider.load_from_string(theme_css() + CSS)
         Gtk.StyleContext.add_provider_for_display(
             Gdk.Display.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_USER
         )

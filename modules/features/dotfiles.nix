@@ -15,7 +15,7 @@
       backupFileExtension = "hm-backup";
 
       users.diego =
-        { config, ... }:
+        { config, lib, pkgs, ... }:
         let
           dotfiles = "${config.home.homeDirectory}/myNixOS/dotfiles";
 
@@ -39,6 +39,12 @@
             "cava" = link "cava";
             "btop" = link "btop";
           };
+
+          # Render the active theme (dotfiles/themes/current, gitignored) so the configs that
+          # include it work on a fresh install and pick up template changes after a rebuild.
+          home.activation.theme = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+            run ${pkgs.python3}/bin/python3 ${dotfiles}/themes/theme.py apply --no-reload
+          '';
         };
     };
   };

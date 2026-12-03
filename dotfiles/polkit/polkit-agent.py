@@ -8,6 +8,7 @@
 import grp
 import os
 import pwd
+import re
 import sys
 
 import gi
@@ -23,57 +24,75 @@ from gi.repository import Gtk4LayerShell as LayerShell  # noqa: E402
 
 AGENT_PATH = "/org/freedesktop/PolicyKit1/AuthenticationAgent"
 
-# Same palette as dotfiles/wlogout/style.css
-CSS = """
-* { font-family: "JetBrainsMono Nerd Font"; color: #e6e6e6; }
+# Colors (@accent, @surface...) come from the active theme, see dotfiles/themes/theme.py.
+# Read on every start, so switching themes only needs the app restarted.
+THEME_CSS = os.path.expanduser("~/myNixOS/dotfiles/themes/current/colors.css")
 
-window.polkit { background-color: rgba(16, 16, 16, 0.85); }
+
+def theme_css():
+    try:
+        with open(THEME_CSS) as f:
+            return f.read()
+    except OSError:
+        return ""
+
+
+def theme_color(name, default):
+    """A color from the theme, for pango markup (which can't use CSS colors)."""
+    m = re.search(rf"@define-color {re.escape(name)} (#[0-9a-fA-F]{{6}});", theme_css())
+    return m.group(1) if m else default
+
+# Same look as dotfiles/wlogout/style.css
+CSS = """
+* { font-family: "JetBrainsMono Nerd Font"; color: @fg; }
+
+window.polkit { background-color: alpha(@bg, 0.85); }
 
 .card {
-  background-color: rgba(30, 30, 30, 0.9);
-  border: 2px solid rgba(28, 255, 255, 0.15);
+  background-color: alpha(@card, 0.9);
+  border: 2px solid alpha(@accent, 0.15);
   border-radius: 16px;
   padding: 32px 36px 28px 36px;
 }
-.card.error { border-color: rgba(243, 139, 168, 0.6); }
+.card.error { border-color: alpha(@red, 0.6); }
 
-.icon { font-size: 64px; color: #1cffff; margin-bottom: 8px; }
-.card.error .icon { color: #f38ba8; }
-.title { font-size: 20px; font-weight: bold; color: #1cffff; }
-.message { font-size: 13px; color: #b0b0b0; margin-top: 4px; }
-.user { font-size: 13px; color: #666666; margin-top: 14px; }
-.user-name { color: #e6e6e6; font-weight: bold; }
-.details { font-size: 11px; color: #666666; }
+.icon { font-size: 64px; color: @accent; margin-bottom: 8px; }
+.card.error .icon { color: @red; }
+.title { font-size: 20px; font-weight: bold; color: @accent; }
+.message { font-size: 13px; color: @fg-dim; margin-top: 4px; }
+.user { font-size: 13px; color: @muted; margin-top: 14px; }
+.user-name { color: @fg; font-weight: bold; }
+.details { font-size: 11px; color: @muted; }
 
 dropdown > button {
-  background: rgba(16, 16, 16, 0.9);
-  border: 2px solid rgba(28, 255, 255, 0.15);
+  background: alpha(@bg, 0.9);
+  border: 2px solid alpha(@accent, 0.15);
   border-radius: 12px;
   box-shadow: none;
 }
 
 entry {
-  background: rgba(16, 16, 16, 0.9);
-  border: 2px solid rgba(28, 255, 255, 0.15);
+  background: alpha(@bg, 0.9);
+  border: 2px solid alpha(@accent, 0.15);
   border-radius: 12px;
   box-shadow: none;
   outline: none;
   padding: 10px 14px;
   min-height: 0;
   margin-top: 6px;
-  caret-color: #1cffff;
+  caret-color: @accent;
 }
-entry:focus-within { border-color: #1cffff; }
-entry text { color: #e6e6e6; }
-entry image { color: #666666; }
-.card.error entry { border-color: #f38ba8; }
+entry:focus-within { border-color: @accent; }
+entry text { color: @fg; }
+entry image { color: @muted; }
+.card.error entry { border-color: @red; }
 
-.status { font-size: 12px; color: #f38ba8; min-height: 18px; margin-top: 6px; }
-.status.info { color: #666666; }
+.status { font-size: 12px; color: @red; min-height: 18px; margin-top: 6px; }
+.status.info { color: @muted; }
 
 button.action {
-  background: rgba(30, 30, 30, 0.9);
-  border: 2px solid rgba(28, 255, 255, 0.15);
+  background: alpha(@card, 0.9);
+  border: 2px solid alpha(@accent, 0.15);
   border-radius: 12px;
   box-shadow: none;
   padding: 8px 18px;
@@ -82,17 +101,17 @@ button.action {
 }
 button.action label { color: inherit; font-weight: bold; }
 button.action:hover, button.action:focus-visible {
-  color: #1cffff;
-  border-color: #1cffff;
-  background: rgba(28, 255, 255, 0.15);
+  color: @accent;
+  border-color: @accent;
+  background: alpha(@accent, 0.15);
 }
-button.action:active { color: #101010; background: #1cffff; }
+button.action:active { color: @on-accent; background: @accent; }
 button.cancel:hover, button.cancel:focus-visible {
-  color: #f38ba8;
-  border-color: #f38ba8;
-  background: rgba(243, 139, 168, 0.15);
+  color: @red;
+  border-color: @red;
+  background: alpha(@red, 0.15);
 }
-button.action:disabled { color: #666666; border-color: rgba(102, 102, 102, 0.3); }
+button.action:disabled { color: @muted; border-color: alpha(@muted, 0.3); }
 """
 
 
@@ -158,7 +177,7 @@ class Prompt(Gtk.Window):
             self.picker = None
             user = Gtk.Label(use_markup=True)
             user.set_markup(
-                "Usuario  <span weight='bold' foreground='#e6e6e6'>"
+                f"Usuario  <span weight='bold' foreground='{theme_color('fg', '#e6e6e6')}'>"
                 f"{GLib.markup_escape_text(identity_label(identities[0]))}</span>"
             )
             user.add_css_class("user")
@@ -403,7 +422,7 @@ class App(Gtk.Application):
         self.hold()  # stay alive with no windows
 
         provider = Gtk.CssProvider()
-        provider.load_from_string(CSS)
+        provider.load_from_string(theme_css() + CSS)
         Gtk.StyleContext.add_provider_for_display(
             Gdk.Display.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_USER
         )

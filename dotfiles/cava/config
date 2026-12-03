@@ -316,7 +316,8 @@
 
 # use theme file instead of defining colors in this file
 # themes are located in $HOME/.config/cava/themes
-; theme = 'none'
+# current = active theme from dotfiles/themes (switch with Mod+T)
+theme = 'current'
 
 
 [smoothing]

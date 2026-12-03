@@ -1,4 +1,5 @@
-/* Waybar palette: main cyan #1cffff, background #101010, muted #666666, red #f38ba8 */
+/* Colors come from the active theme (dotfiles/themes, switch with Mod+T) */
+@import url("file:///home/diego/myNixOS/dotfiles/themes/current/colors.css");
 
 * {
 	background-image: none;
@@ -7,16 +8,16 @@
 }
 
 window {
-	background-color: rgba(16, 16, 16, 0.85);
+	background-color: alpha(@bg, 0.85);
 }
 
 button {
 	margin: 12px;
 	border-radius: 16px;
-	border: 2px solid rgba(28, 255, 255, 0.15);
-	color: #e6e6e6;
+	border: 2px solid alpha(@accent, 0.15);
+	color: @fg;
 	font-size: 16px;
-	background-color: rgba(30, 30, 30, 0.9);
+	background-color: alpha(@card, 0.9);
 	background-repeat: no-repeat;
 	background-position: center;
 	background-size: 25%;
@@ -24,23 +25,23 @@ button {
 }
 
 button:focus, button:hover {
-	color: #1cffff;
-	border-color: #1cffff;
-	background-color: rgba(28, 255, 255, 0.15);
+	color: @accent;
+	border-color: @accent;
+	background-color: alpha(@accent, 0.15);
 	outline-style: none;
 }
 
 button:active {
-	color: #101010;
-	background-color: #1cffff;
+	color: @on-accent;
+	background-color: @accent;
 }
 
 /* Destructive actions turn red on hover */
 #shutdown:focus, #shutdown:hover,
 #reboot:focus, #reboot:hover {
-	color: #f38ba8;
-	border-color: #f38ba8;
-	background-color: rgba(243, 139, 168, 0.15);
+	color: @red;
+	border-color: @red;
+	background-color: alpha(@red, 0.15);
 }
 
 #lock {

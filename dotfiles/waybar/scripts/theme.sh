@@ -21,7 +21,7 @@ if [ "$1" = "toggle" ]; then
 fi
 
 if [ "$(dconf read $key/color-scheme)" = "'prefer-dark'" ]; then
-    echo '{"text": "󰖔", "tooltip": "Modo oscuro\nClick: cambiar a claro", "class": "dark"}'
+    echo '{"text": "󰖔", "tooltip": "Modo oscuro\nClick: cambiar a claro\nClick derecho: cambiar tema", "class": "dark"}'
 else
-    echo '{"text": "󰖙", "tooltip": "Modo claro\nClick: cambiar a oscuro", "class": "light"}'
+    echo '{"text": "󰖙", "tooltip": "Modo claro\nClick: cambiar a oscuro\nClick derecho: cambiar tema", "class": "light"}'
 fi

@@ -33,7 +33,7 @@
 | 🔑 **login** | sddm-astronaut |
 | 🖱️ **cursor** | Bibata Modern Classic · 20px |
 | 🔤 **fuente** | JetBrainsMono Nerd Font |
-| 🎨 **acento** | `#1cffff` sobre `#0f1419` |
+| 🎨 **temas** | Cyan (`#1cffff` sobre `#0d1117`) · Dusk (melocotón sobre violeta) |
 
 ## Detallitos
 
@@ -46,6 +46,7 @@
 - 📸 capturas que se copian solas y se abren en **satty** para anotar
 - 📋 historial del **portapapeles** con cliphist + fuzzel
 - 🌗 tema de cursor, Qt y SDDM definidos en un solo lugar
+- 🎨 **selector de temas** con fuzzel: colores de todo el escritorio + wallpaper, en vivo
 - ⬆️ `nixup`: actualiza todo, muestra qué cambió y pregunta antes de aplicar
 
 ## Atajos
@@ -71,6 +72,7 @@
 | `Super + Ctrl + V` | historial del portapapeles |
 | `Super + Alt + L` | bloquear |
 | `Super + Shift + E` | menú de apagado |
+| `Super + T` | cambiar de tema (o click derecho en el botón de modo oscuro) |
 
 ## Estructura
 
@@ -92,10 +94,23 @@
     ├── niri/  waybar/  kitty/  fuzzel/  swaync/
     ├── swaylock/  wlogout/  cava/  btop/
     ├── kde/                  # colores de Qt para el modo oscuro
+    ├── themes/               # paletas, plantillas y theme.py (ver abajo)
     └── wallpapers/
 ```
 
 Los dotfiles se enlazan con `mkOutOfStoreSymlink`, así que editar `dotfiles/niri/config.kdl` se aplica al instante: no hace falta rebuild.
+
+## Temas
+
+Todos los colores viven en `dotfiles/themes/palettes/<tema>.conf` (junto con su wallpaper). `theme.py` rellena las plantillas de `themes/templates/` con esa paleta, deja el resultado en `themes/current/` (generado, fuera de git) y recarga kitty, waybar, swaync, niri y el fondo. Cada app incluye su archivo desde su propia config.
+
+```bash
+themes/theme.py menu                    # elegir con fuzzel (Super + T)
+themes/theme.py apply dusk              # aplicar uno
+themes/theme.py from-image foto.png mar # crear palettes/mar.conf a partir de una imagen
+```
+
+La config de swaylock y fastfetch también es plantilla (`themes/templates/`): sus archivos en `dotfiles/` son enlaces a lo generado.
 
 ## Instalar
 

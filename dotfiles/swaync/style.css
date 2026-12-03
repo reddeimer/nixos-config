@@ -1,20 +1,11 @@
-/* SwayNotificationCenter: default 0.12 theme recolored to the rice palette
-   (cyan #1cffff on #0d1117, like waybar and the old mako config).
-   Overrides at the end of the file. */
+/* SwayNotificationCenter: default 0.12 theme recolored with the active theme.
+   Colors come from dotfiles/themes (theme.py): swaync.css sets swaync's own color
+   variables, colors.css the shared palette (@accent, @red...). Overrides at the end. */
+
+@import url("file:///home/diego/myNixOS/dotfiles/themes/current/colors.css");
+@import url("file:///home/diego/myNixOS/dotfiles/themes/current/swaync.css");
 
 :root {
-  --cc-bg: rgba(13, 17, 23, 0.94);
-  --noti-border-color: rgba(28, 255, 255, 0.25);
-  --noti-bg: 13, 17, 23;
-  --noti-bg-alpha: 0.95;
-  --noti-bg-darker: rgb(8, 11, 15);
-  --noti-bg-hover: rgb(22, 30, 38);
-  --noti-bg-focus: rgba(28, 255, 255, 0.08);
-  --noti-close-bg: rgba(28, 255, 255, 0.12);
-  --noti-close-bg-hover: rgba(28, 255, 255, 0.25);
-  --text-color: rgb(230, 237, 243);
-  --text-color-disabled: rgb(110, 118, 129);
-  --bg-selected: rgb(28, 255, 255);
   --notification-icon-size: 64px;
   --notification-app-icon-size: calc(var(--notification-icon-size) / 3);
   --notification-group-icon-size: 32px;
@@ -30,22 +21,6 @@
   --hover-transition: var(--hover-tranistion);
   --group-collapse-transition: var(--group-collapse-tranistion);
 }
-
-/* Fallback for older CSS themes */
-/* Fallback for older CSS themes */
-@define-color cc-bg rgba(13, 17, 23, 0.94);
-@define-color noti-border-color rgba(28, 255, 255, 0.25);
-@define-color noti-bg rgba(13, 17, 23, 0.95);
-@define-color noti-bg-opaque rgb(13, 17, 23);
-@define-color noti-bg-darker rgb(8, 11, 15);
-@define-color noti-bg-hover rgb(22, 30, 38);
-@define-color noti-bg-hover-opaque rgb(22, 30, 38);
-@define-color noti-bg-focus rgba(28, 255, 255, 0.08);
-@define-color noti-close-bg rgba(28, 255, 255, 0.12);
-@define-color noti-close-bg-hover rgba(28, 255, 255, 0.25);
-@define-color text-color rgb(230, 237, 243);
-@define-color text-color-disabled rgb(110, 118, 129);
-@define-color bg-selected rgb(28, 255, 255);
 notificationwindow, blankwindow {
   background: transparent;
 }
@@ -570,42 +545,42 @@ notificationwindow, blankwindow {
   font-family: "JetBrainsMono Nerd Font";
 }
 
-/* Cyan border on popups and the panel, like mako had */
+/* Accent border on popups and the panel, like mako had */
 .floating-notifications .notification,
 .control-center {
-  border: 1px solid rgba(28, 255, 255, 0.35);
+  border: 1px solid alpha(@accent, 0.35);
 }
 
 /* Critical notifications in red */
 .notification.critical {
-  border: 1px solid #ff4444;
-  background: rgba(22, 13, 13, 0.96);
+  border: 1px solid @red;
+  background: mix(@surface, @red, 0.06);
 }
 
 .widget-title > label {
-  color: #1cffff;
+  color: @accent;
   font-weight: bold;
 }
 
 .widget-title > button {
   border-radius: 10px;
-  border: 1px solid rgba(28, 255, 255, 0.2);
+  border: 1px solid alpha(@accent, 0.2);
 }
 
 .widget-title > button:hover {
-  color: #1cffff;
-  border-color: rgba(28, 255, 255, 0.5);
+  color: @accent;
+  border-color: alpha(@accent, 0.5);
 }
 
-/* Do-not-disturb switch and sliders in cyan */
+/* Do-not-disturb switch and sliders in the accent */
 .widget-dnd switch:checked,
 .widget-volume trough highlight,
 .widget-backlight trough highlight {
-  background: #1cffff;
+  background: @accent;
 }
 
 .widget-volume > label,
 .widget-backlight > label {
   font-size: 16px;
-  color: #1cffff;
+  color: @accent;
 }

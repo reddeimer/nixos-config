@@ -1,3 +1,6 @@
+/* Colors come from the active theme (dotfiles/themes, switch with Mod+T): @accent, @surface... */
+@import url("file:///home/diego/myNixOS/dotfiles/themes/current/colors.css");
+
 * {
     font-family: "JetBrainsMono Nerd Font";
     font-size: 13px;
@@ -6,7 +9,7 @@
 
 window#waybar {
     background: transparent;
-    color: #ffffff;
+    color: @fg-bright;
 }
 
 #workspaces,
@@ -23,12 +26,12 @@ window#waybar {
 #custom-power,
 #custom-launcher,
 #toggles {
-    background: rgba(15, 20, 25, 0.82);
+    background: alpha(@surface, 0.82);
     margin-top: 6px;
     margin-bottom: 6px;
     padding: 0 12px;
 
-    border: 1px solid rgba(28, 255, 255, 0.15);
+    border: 1px solid alpha(@accent, 0.15);
 }
 
 /* ─────────────────────────────
@@ -42,18 +45,18 @@ window#waybar {
 }
 
 #workspaces button {
-    color: #666666;
+    color: @muted;
     background: transparent;
     border: none;
     padding: 0 8px;
 }
 
 #workspaces button.active {
-    color: #1cffff;
+    color: @accent;
 }
 
 #workspaces button:hover {
-    color: #ffffff;
+    color: @fg-bright;
 }
 
 /* ─────────────────────────────
@@ -61,12 +64,12 @@ window#waybar {
    ───────────────────────────── */
 
 #clock {
-    color: #1cffff;
+    color: @accent;
     border-radius: 10px;
 }
 
 #clock:hover {
-    background: rgba(28, 255, 255, 0.15);
+    background: alpha(@accent, 0.15);
 }
 
 /* ─────────────────────────────
@@ -74,13 +77,13 @@ window#waybar {
    ───────────────────────────── */
 
 tooltip {
-    background: rgba(13, 17, 23, 0.94);
-    border: 1px solid rgba(28, 255, 255, 0.35);
+    background: alpha(@surface, 0.94);
+    border: 1px solid alpha(@accent, 0.35);
     border-radius: 10px;
 }
 
 tooltip label {
-    color: #e6edf3;
+    color: @fg;
     padding: 8px 10px;
 }
 
@@ -89,11 +92,11 @@ tooltip label {
    ───────────────────────────── */
 
 #pulseaudio {
-    color: #ffffff;
+    color: @fg-bright;
 }
 
 #pulseaudio:hover {
-    color: #1cffff;
+    color: @accent;
 }
 
 /* ─────────────────────────────
@@ -101,15 +104,15 @@ tooltip label {
    ───────────────────────────── */
 
 #network {
-    color: #ffffff;
+    color: @fg-bright;
 }
 
 #network.disconnected {
-    color: #ff5555;
+    color: @red;
 }
 
 #network:hover {
-    color: #1cffff;
+    color: @accent;
 }
 
 /* ─────────────────────────────
@@ -117,36 +120,36 @@ tooltip label {
    ───────────────────────────── */
 
 #bluetooth {
-    color: #ffffff;
+    color: @fg-bright;
 }
 
 #bluetooth.connected {
-    color: #1cffff;
+    color: @accent;
 }
 
 #bluetooth.disabled {
-    color: #666666;
+    color: @muted;
 }
 
 #bluetooth:hover {
-    color: #1cffff;
+    color: @accent;
 }
 
 #custom-bluetooth {
-    color: #ffffff;
+    color: @fg-bright;
     padding: 0 12px;
 }
 
 #custom-bluetooth:hover {
-    color: #1cffff;
+    color: @accent;
 }
 
 #custom-bluetooth {
-    color: #ffffff;
+    color: @fg-bright;
 }
 
 #custom-bluetooth:hover {
-    color: #1cffff;
+    color: @accent;
 }
 
 /* ─────────────────────────────
@@ -154,12 +157,12 @@ tooltip label {
    ───────────────────────────── */
 
 #mpris {
-    color: #ffffff;
+    color: @fg-bright;
     min-width: 100px;
 }
 
 #mpris:hover {
-    color: #1cffff;
+    color: @accent;
 }
 
 /* ─────────────────────────────
@@ -167,7 +170,7 @@ tooltip label {
    ───────────────────────────── */
 
 #custom-power {
-    color: #1cffff;
+    color: @accent;
 
     margin-right: 8px;
 
@@ -177,8 +180,8 @@ tooltip label {
 }
 
 #custom-power:hover {
-    color: #ffffff;
-    background: rgba(28, 255, 255, 0.15);
+    color: @fg-bright;
+    background: alpha(@accent, 0.15);
 }
 
 /* ─────────────────────────────
@@ -186,20 +189,20 @@ tooltip label {
    ───────────────────────────── */
 
 #battery {
-    color: #ffffff;
+    color: @fg-bright;
 }
 
 #battery.charging,
 #battery.plugged {
-    color: #1cffff;
+    color: @accent;
 }
 
 #battery.warning {
-    color: #f9e2af;
+    color: @yellow;
 }
 
 #battery.critical {
-    color: #f38ba8;
+    color: @red;
 }
 
 /* ─────────────────────────────
@@ -207,18 +210,18 @@ tooltip label {
    ───────────────────────────── */
 
 #custom-notifications {
-    color: #ffffff;
+    color: @fg-bright;
     padding: 0 12px;
 }
 
 #custom-notifications:hover {
-    color: #1cffff;
+    color: @accent;
 }
 
 /* Unread notifications */
 #custom-notifications.notification,
 #custom-notifications.inhibited-notification {
-    color: #1cffff;
+    color: @accent;
 }
 
 /* Do not disturb */
@@ -226,7 +229,7 @@ tooltip label {
 #custom-notifications.dnd-notification,
 #custom-notifications.dnd-inhibited-none,
 #custom-notifications.dnd-inhibited-notification {
-    color: #666666;
+    color: @muted;
 }
 
 /* ─────────────────────────────
@@ -234,19 +237,19 @@ tooltip label {
    ───────────────────────────── */
 
 #custom-power-profile {
-    color: #ffffff;
+    color: @fg-bright;
 }
 
 #custom-power-profile.power-saver {
-    color: #a6e3a1;
+    color: @green;
 }
 
 #custom-power-profile.performance {
-    color: #f38ba8;
+    color: @red;
 }
 
 #custom-power-profile:hover {
-    color: #1cffff;
+    color: @accent;
 }
 
 /* ─────────────────────────────
@@ -254,12 +257,12 @@ tooltip label {
    ───────────────────────────── */
 
 #custom-system {
-    color: #ffffff;
+    color: @fg-bright;
     padding: 0 12px;
 }
 
 #custom-system:hover {
-    color: #1cffff;
+    color: @accent;
 }
 
 /* ─────────────────────────────
@@ -267,12 +270,12 @@ tooltip label {
    ───────────────────────────── */
 
 #custom-vpn {
-    color: #ffffff;
+    color: @fg-bright;
     padding: 0 12px;
 }
 
 #custom-vpn:hover {
-    color: #1cffff;
+    color: @accent;
 }
 
 /* ─────────────────────────────
@@ -280,7 +283,7 @@ tooltip label {
    ───────────────────────────── */
 
 #custom-launcher {
-    color: #7ebae4;
+    color: @accent2;
     font-size: 17px;
     margin-left: 8px;
     border-radius: 10px;
@@ -289,8 +292,8 @@ tooltip label {
 }
 
 #custom-launcher:hover {
-    color: #1cffff;
-    background: rgba(28, 255, 255, 0.15);
+    color: @accent;
+    background: alpha(@accent, 0.15);
 }
 
 /* ─────────────────────────────
@@ -305,24 +308,24 @@ tooltip label {
 
 #custom-idle,
 #custom-theme {
-    color: #ffffff;
+    color: @fg-bright;
     padding: 0 8px;
 }
 
 /* Caffeine on: screen never locks or turns off */
 #custom-idle.off {
-    color: #1cffff;
+    color: @accent;
 }
 
 #custom-theme.light {
-    color: #f9e2af;
+    color: @yellow;
 }
 
 #custom-theme.dark {
-    color: #b4befe;
+    color: @lavender;
 }
 
 #custom-idle:hover,
 #custom-theme:hover {
-    color: #1cffff;
+    color: @accent;
 }
