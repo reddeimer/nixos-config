@@ -64,3 +64,8 @@ alias rebuild='nh os switch'          # build + switch the system (NH_OS_FLAKE p
 
 # bat (and the `cat` alias) uses the terminal's colors, so it follows the theme
 export BAT_THEME=ansi
+
+# fastfetch when a terminal window opens: only in the shell kitty starts itself,
+# not inside tmux panes, nested shells or scripts
+[[ -o interactive && -z $TMUX && -r /proc/$PPID/comm && $(</proc/$PPID/comm) == *kitty* ]] \
+  && (( $+commands[fastfetch] )) && fastfetch
