@@ -5,14 +5,12 @@
 # Firefox, mpv...) through playerctl's GObject API, so it updates live.
 # Same layer-shell setup as calendar-panel.py: a transparent layer behind it closes it
 # on any click outside, and running it again while open closes it (waybar toggle).
-# Opens aligned with the waybar music module, and only when some player exists;
-# closes by itself when the last player quits.
+# Opens only when some player exists; closes by itself when the last player quits.
 # Keys: Space play/pause, ←/h previous, →/l next, Esc close.
 # Needs libgtk4-layer-shell preloaded and cava on PATH (the Nix wrapper sets both).
 
 import ctypes
 import hashlib
-import json
 import os
 import signal
 import subprocess
@@ -35,24 +33,6 @@ WIDTH = 400
 ART_SIZE = 104
 BARS = 32
 CACHE = os.path.join(GLib.get_user_cache_dir(), "media-panel")
-
-# Where the waybar music module starts: after the launcher and the workspace dots,
-# measured from the bar (dotfiles/waybar/style.css). Adjust if the bar layout changes.
-BAR_MUSIC_X = 66   # left edge of the music module with no workspace dots
-WORKSPACE_DOT = 32  # width of each workspace button
-
-
-def music_module_x():
-    """Left edge of the music module on the focused output (it moves with the dots)."""
-    def niri(*args):
-        out = subprocess.run(["niri", "msg", "-j", *args], capture_output=True, text=True)
-        return json.loads(out.stdout)
-    try:
-        output = niri("focused-output")["name"]
-        dots = sum(1 for w in niri("workspaces") if w["output"] == output)
-    except (OSError, ValueError, KeyError, TypeError):
-        return 8
-    return BAR_MUSIC_X + WORKSPACE_DOT * dots
 
 # Colors (@accent, @surface...) come from the active theme, see dotfiles/themes/theme.py.
 # Read on every start; theme.py closes the panel when switching so it reopens recolored.
@@ -280,11 +260,11 @@ class Panel(Gtk.Window):
         LayerShell.init_for_window(self)
         LayerShell.set_namespace(self, "media-panel")
         LayerShell.set_layer(self, LayerShell.Layer.OVERLAY)
-        # Under the bar, left edge lined up with the music module
+        # Top-left, under the bar
         LayerShell.set_anchor(self, LayerShell.Edge.TOP, True)
         LayerShell.set_anchor(self, LayerShell.Edge.LEFT, True)
         LayerShell.set_margin(self, LayerShell.Edge.TOP, 8)
-        LayerShell.set_margin(self, LayerShell.Edge.LEFT, music_module_x())
+        LayerShell.set_margin(self, LayerShell.Edge.LEFT, 8)
         LayerShell.set_keyboard_mode(self, LayerShell.KeyboardMode.EXCLUSIVE)
 
         self.player = None
