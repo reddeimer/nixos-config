@@ -178,7 +178,9 @@
 
         "tooltip-format": "{player}: {artist} - {title}",
 
-        "on-click": "playerctl play-pause",
+        // Left click: music panel (cover, cava, progress, controls), dotfiles/waybar/scripts/media-panel.py
+        "on-click": "media-panel",
+        "on-click-middle": "playerctl play-pause",
         "on-click-right": "playerctl next",
         "on-scroll-up": "playerctl previous",
         "on-scroll-down": "playerctl next"

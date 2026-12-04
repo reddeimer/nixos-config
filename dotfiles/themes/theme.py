@@ -169,7 +169,9 @@ def reload_apps(values, wallpaper_changed):
                           capture_output=True, text=True).stdout.strip() != "'prefer-light'"
     run(str(ROOT.parent / "kde" / "apply-colors.py"), "dark" if dark else "light")
     run("systemctl", "--user", "try-restart", "polkit-agent.service")
-    run("pkill", "-f", "bin/calendar-panel")  # popup, reopens with the new colors
+    # Popups read the colors when they open: close them, they reopen recolored.
+    # The Nix wrapper runs the script as bin/.<name>-wrapped
+    run("pkill", "-f", r"bin/\.(calendar|media)-panel-wrapped")
     if wallpaper_changed:
         swap_wallpaper(values["wallpaper"])
 
