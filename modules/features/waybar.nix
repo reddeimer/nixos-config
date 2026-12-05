@@ -40,7 +40,7 @@
         name = "media-panel";
         dontUnpack = true;
         nativeBuildInputs = with pkgs; [ wrapGAppsHook4 gobject-introspection ];
-        buildInputs = with pkgs; [ gtk4 gtk4-layer-shell playerctl ];
+        buildInputs = with pkgs; [ gtk4 gtk4-layer-shell playerctl graphene ];
         installPhase = ''
           install -Dm755 ${../../dotfiles/waybar/scripts/media-panel.py} $out/bin/media-panel
           # Image loaders for cover art: gdk-pixbuf's own + webp (Psysonic and others use .webp)

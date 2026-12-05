@@ -6,15 +6,23 @@
 # Same layer-shell setup as calendar-panel.py: a transparent layer behind it closes it
 # on any click outside, and running it again while open closes it (waybar toggle).
 # Opens only when some player exists; closes by itself when the last player quits.
-# Keys: Space play/pause, ←/h previous, →/l next, Esc close.
+# The lyrics button opens the lyrics below: from your Subsonic/Navidrome server first
+# (~/.config/media-panel/server.conf, see SERVER_CONF_TEMPLATE), else from lrclib.net.
+# When they are synced, the line being sung is highlighted and followed; click a line to
+# jump there. Nothing is saved to disk, lyrics are only kept while the panel is open.
+# Keys: Space play/pause, ←/h previous, →/l next, y lyrics, Esc close.
 # Needs libgtk4-layer-shell preloaded and cava on PATH (the Nix wrapper sets both).
 
 import ctypes
 import hashlib
+import json
 import os
+import re
+import time
 import signal
 import subprocess
 import threading
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -23,9 +31,10 @@ import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Gdk", "4.0")
 gi.require_version("GdkPixbuf", "2.0")
+gi.require_version("Graphene", "1.0")
 gi.require_version("Gtk4LayerShell", "1.0")
 gi.require_version("Playerctl", "2.0")
-from gi.repository import Gdk, GdkPixbuf, GLib, Gtk, Playerctl  # noqa: E402
+from gi.repository import Gdk, GdkPixbuf, GLib, Graphene, Gtk, Playerctl  # noqa: E402
 from gi.repository import Gtk4LayerShell as LayerShell  # noqa: E402
 
 APP_ID = "dev.diego.MediaPanel"
@@ -33,6 +42,17 @@ WIDTH = 400
 ART_SIZE = 104
 BARS = 32
 CACHE = os.path.join(GLib.get_user_cache_dir(), "media-panel")
+SERVER_CONF = os.path.join(GLib.get_user_config_dir(), "media-panel", "server.conf")
+SERVER_CONF_TEMPLATE = """\
+# Music server for the lyrics of the waybar music panel (dotfiles/waybar/scripts/media-panel.py).
+# Any Subsonic-compatible server (Navidrome, Gonic, Airsonic...). Lyrics are looked up here
+# first, then on lrclib.net. Kept out of the repo, readable only by you (chmod 600).
+url = http://192.168.100.30:4533
+username =
+password =
+"""
+LYRICS_OPEN = os.path.join(CACHE, "lyrics-open")  # exists while the lyrics are shown
+LYRICS_HEIGHT = 260
 
 # Colors (@accent, @surface...) come from the active theme, see dotfiles/themes/theme.py.
 # Read on every start; theme.py closes the panel when switching so it reopens recolored.
@@ -133,6 +153,24 @@ scale slider {
 .controls button.play label { color: @on-accent; font-size: 24px; }
 .controls button.play:hover { background: alpha(@accent, 0.85); }
 .controls button:disabled { opacity: 0.35; }
+.controls button.lyrics-toggle { min-width: 34px; min-height: 34px; }
+.controls button.lyrics-toggle label { font-size: 15px; }
+.controls button.lyrics-toggle:checked {
+  color: @accent;
+  border-color: alpha(@accent, 0.6);
+  background: alpha(@accent, 0.12);
+}
+
+.lyrics-card { padding: 6px 4px 8px 14px; }
+.lyrics-status { font-size: 13px; color: @muted; margin: 12px 0; }
+.lyric { font-size: 13px; color: alpha(@fg, 0.5); padding: 1px 10px 1px 0; }
+.lyric.plain { color: @fg; }
+.lyric.past { color: alpha(@fg, 0.3); }
+.lyric.synced:hover { color: @fg-bright; }
+.lyric.synced.current { color: @accent; font-weight: bold; }
+.lyrics-credit { font-size: 10px; color: alpha(@muted, 0.7); margin: 4px 10px 0 0; }
+scrollbar { background: transparent; }
+scrollbar slider { background: alpha(@accent, 0.3); min-width: 4px; border-radius: 4px; }
 """
 
 ICON_PLAY = "󰐊"
@@ -140,6 +178,7 @@ ICON_PAUSE = "󰏤"
 ICON_PREV = "󰒮"
 ICON_NEXT = "󰒭"
 ICON_NOTE = "󰎆"
+ICON_LYRICS = "󰦨"
 
 
 def fmt(us):
@@ -232,6 +271,324 @@ class Cava(Gtk.DrawingArea):
             self.proc.terminate()
 
 
+def server_config():
+    """{url, username, password} from SERVER_CONF, or None if it isn't filled in."""
+    conf = {}
+    try:
+        with open(SERVER_CONF) as f:
+            for line in f:
+                key, sep, value = line.partition("=")
+                if sep and not key.strip().startswith("#"):
+                    conf[key.strip()] = value.strip()
+    except OSError:
+        return None
+    return conf if all(conf.get(k) for k in ("url", "username", "password")) else None
+
+
+class ServerError(ValueError):
+    def __init__(self, code, message):
+        super().__init__(f"server error {code}: {message}")
+        self.code = code
+
+
+def subsonic(conf, method, **params):
+    """Call the Subsonic API. Token auth: the password itself is never sent."""
+    salt = os.urandom(6).hex()
+    query = {
+        "u": conf["username"], "s": salt, "v": "1.16.1", "c": "media-panel", "f": "json",
+        "t": hashlib.md5((conf["password"] + salt).encode()).hexdigest(), **params,
+    }
+    url = f"{conf['url'].rstrip('/')}/rest/{method}?{urllib.parse.urlencode(query)}"
+    with urllib.request.urlopen(url, timeout=6) as r:
+        reply = json.load(r)["subsonic-response"]
+    if reply.get("status") != "ok":
+        error = reply.get("error", {})
+        raise ServerError(error.get("code"), error.get("message"))
+    return reply
+
+
+def norm(text):
+    return re.sub(r"\W+", " ", text.casefold()).strip()
+
+
+def from_server(conf, artist, title, seconds):
+    songs = subsonic(conf, "search3", query=title, songCount=20, artistCount=0,
+                     albumCount=0).get("searchResult3", {}).get("song", [])
+    songs = [x for x in songs if norm(x.get("title", "")) == norm(title)]
+    if not songs:
+        return None
+    first_artist = norm(re.split(r",|&| feat\.? | ft\.? ", artist)[0])
+    song = min(songs, key=lambda x: (first_artist not in norm(x.get("artist", "")),
+                                     abs((x.get("duration") or 0) - seconds)))
+    # OpenSubsonic structured lyrics (synced when the server has them)...
+    try:
+        found = subsonic(conf, "getLyricsBySongId", id=song["id"])
+        lyrics = found.get("lyricsList", {}).get("structuredLyrics", [])
+    except ValueError:  # server without the OpenSubsonic lyrics extension
+        lyrics = []
+    for item in sorted(lyrics, key=lambda x: not x.get("synced")):
+        lines = item.get("line", [])
+        if item.get("synced") and lines:
+            offset = item.get("offset", 0)
+            return {"synced": [((ln.get("start", 0) - offset) * 1000, ln.get("value") or "♪")
+                               for ln in lines]}
+        if lines:
+            return {"plain": "\n".join(ln.get("value", "") for ln in lines)}
+    # ...else the classic Subsonic call, plain text
+    plain = subsonic(conf, "getLyrics", artist=song.get("artist", ""),
+                     title=song.get("title", "")).get("lyrics", {}).get("value", "")
+    return {"plain": plain} if plain.strip() else None
+
+
+def lrclib(endpoint, params):
+    url = f"https://lrclib.net/api/{endpoint}?{urllib.parse.urlencode(params)}"
+    req = urllib.request.Request(url, headers={"User-Agent": "media-panel (waybar popup)"})
+    try:
+        with urllib.request.urlopen(req, timeout=10) as r:
+            return json.load(r)
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            return None
+        raise
+
+
+def from_lrclib(artist, title, album, seconds):
+    def has_lyrics(r):
+        return r and (r.get("syncedLyrics") or r.get("plainLyrics") or r.get("instrumental"))
+
+    params = {"track_name": title, "artist_name": artist}
+    if album:
+        params["album_name"] = album
+    if seconds:
+        params["duration"] = seconds
+    found = lrclib("get", params)
+    if not has_lyrics(found):
+        # Looser search: first artist only, closest duration, synced ones first
+        first_artist = re.split(r",|&| feat\.? | ft\.? ", artist)[0].strip()
+        results = [r for r in lrclib("search", {"track_name": title, "artist_name": first_artist})
+                   or [] if has_lyrics(r)]
+        if not results:
+            results = [r for r in lrclib("search", {"q": f"{first_artist} {title}"}) or []
+                       if has_lyrics(r)]
+        results.sort(key=lambda r: (not r.get("syncedLyrics"),
+                                    abs((r.get("duration") or 0) - seconds) > 5 if seconds else 0))
+        found = results[0] if results else None
+    if not found:
+        return None
+    if found.get("instrumental"):
+        return {"instrumental": True}
+    synced = parse_lrc(found.get("syncedLyrics") or "")
+    return {"synced": synced} if synced else {"plain": found.get("plainLyrics") or ""}
+
+
+FOUND = {}  # song -> lyrics, only while the panel is open
+
+
+def find_lyrics(artist, title, album, seconds):
+    """{synced: [(µs, line)]} | {plain: text} | {instrumental: True}, plus "source"
+    (and "note" when the server failed), or None when nobody has them."""
+    key = (artist, title, album, seconds)
+    if key in FOUND:
+        return FOUND[key]
+    result, note, server_failed = None, None, False
+    conf = server_config()
+    if conf:
+        try:
+            result = from_server(conf, artist, title, seconds)
+            if result:
+                result["source"] = urllib.parse.urlsplit(conf["url"]).hostname or "your server"
+        except (OSError, ValueError, KeyError) as e:
+            server_failed = True
+            # 40 wrong credentials, 41 token auth not allowed (LDAP setups)
+            note = ("server: wrong username or password"
+                    if getattr(e, "code", None) in (40, 41) else "server unreachable")
+    if not result:
+        try:
+            result = from_lrclib(artist, title, album, seconds)
+        except (OSError, ValueError):
+            if server_failed or not conf:
+                raise
+        if result:
+            result["source"] = "lrclib.net"
+            if note:
+                result["note"] = note
+    FOUND[key] = result
+    return result
+
+
+LRC_LINE = re.compile(r"\[(\d+):(\d+(?:\.\d+)?)\]")
+
+
+def parse_lrc(text):
+    """[(microseconds, line)] from synced LRC lyrics, sorted."""
+    lines = []
+    for raw in text.splitlines():
+        stamps = LRC_LINE.findall(raw)
+        words = LRC_LINE.sub("", raw).strip()
+        for m, sec in stamps:
+            lines.append((int((int(m) * 60 + float(sec)) * 1_000_000), words or "♪"))
+    return sorted(lines)
+
+
+class Lyrics(Gtk.Revealer):
+    """Card under the controls with the song's lyrics; slides open with the toggle."""
+
+    def __init__(self, seek):
+        super().__init__(transition_type=Gtk.RevealerTransitionType.SLIDE_DOWN,
+                         transition_duration=250)
+        self.seek = seek
+        self.song = None      # (artist, title, album, seconds) shown or being fetched
+        self.loaded = None    # song whose lyrics are in the card
+        self.lines = []       # [(microseconds, label)] when synced
+        self.current = -1
+        self.scroll_anim = 0
+
+        card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        card.add_css_class("card")
+        card.add_css_class("lyrics-card")
+        self.status = Gtk.Label(wrap=True, justify=Gtk.Justification.CENTER)
+        self.status.add_css_class("lyrics-status")
+        card.append(self.status)
+
+        self.scroller = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER)
+        self.scroller.set_size_request(-1, LYRICS_HEIGHT)
+        self.box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=7)
+        self.scroller.set_child(self.box)
+        card.append(self.scroller)
+
+        self.credit = Gtk.Label(xalign=1)
+        self.credit.add_css_class("lyrics-credit")
+        card.append(self.credit)
+        self.set_child(card)
+
+    def set_song(self, song):
+        if song == self.song:
+            return
+        self.song = song
+        if self.get_reveal_child():
+            self.fetch()
+
+    def toggle(self, shown):
+        self.set_reveal_child(shown)
+        if shown and self.loaded != self.song:
+            self.fetch()
+
+    def fetch(self):
+        song = self.song
+        self.loaded = song
+        self.clear()
+        if not song or not song[1]:
+            self.show_status("Nothing playing")
+            return
+        self.show_status("Searching lyrics…")
+
+        def work():
+            try:
+                result = find_lyrics(*song)
+                error = None
+            except (OSError, ValueError) as e:
+                result, error = None, e
+            GLib.idle_add(self.render, song, result, error)
+        threading.Thread(target=work, daemon=True).start()
+
+    def clear(self):
+        while child := self.box.get_first_child():
+            self.box.remove(child)
+        self.lines, self.current = [], -1
+        self.scroller.get_vadjustment().set_value(0)
+
+    def show_status(self, text):
+        self.status.set_label(text)
+        self.status.set_visible(True)
+        self.scroller.set_visible(False)
+        self.credit.set_visible(False)
+
+    def render(self, song, result, error):
+        if song != self.song:  # the song changed while searching
+            return
+        if error:
+            self.show_status("Couldn't reach the server or lrclib.net (offline?)")
+            self.loaded = None  # try again next time
+            return
+        if not result:
+            self.show_status("No lyrics found for this song")
+            return
+        if result.get("instrumental"):
+            self.show_status("♪ Instrumental ♪")
+            return
+        self.status.set_visible(False)
+        self.scroller.set_visible(True)
+        credit = f"lyrics from {result['source']}"
+        if result.get("note"):
+            credit += f" · {result['note']}"
+        self.credit.set_label(credit)
+        self.credit.set_visible(True)
+        synced = result.get("synced")
+        if synced:
+            # Room above and below, so the first and last lines can sit in the middle
+            self.box.set_margin_top(LYRICS_HEIGHT // 2 - 12)
+            self.box.set_margin_bottom(LYRICS_HEIGHT // 2 - 12)
+            for t, text in synced:
+                label = self.line(text, "synced")
+                click = Gtk.GestureClick()
+                click.connect("released", lambda *_a, t=t: self.seek(t))
+                label.add_controller(click)
+                label.set_cursor(Gdk.Cursor.new_from_name("pointer"))
+                self.lines.append((t, label))
+        else:
+            self.box.set_margin_top(6)
+            self.box.set_margin_bottom(6)
+            for text in (result.get("plain") or "").splitlines():
+                self.line(text or " ", "plain")
+
+    def line(self, text, kind):
+        label = Gtk.Label(label=text, xalign=0, wrap=True)
+        label.add_css_class("lyric")
+        label.add_css_class(kind)
+        self.box.append(label)
+        return label
+
+    def sync(self, position):
+        """Highlight the line being sung and keep it in the middle."""
+        if not self.lines or not self.get_reveal_child():
+            return
+        idx = -1
+        for i, (t, _label) in enumerate(self.lines):
+            if t > position:
+                break
+            idx = i
+        if idx == self.current:
+            return
+        target = self.lines[max(idx, 0)][1]
+        ok, bounds = target.compute_bounds(self.box)
+        if not ok or bounds.get_height() == 0:
+            return  # not laid out yet (just rendered): try again next tick
+        self.current = idx
+        for i, (_t, label) in enumerate(self.lines):
+            for cls, on in (("current", i == idx), ("past", i < idx)):
+                (label.add_css_class if on else label.remove_css_class)(cls)
+        # Bounds are relative to the box, the scroll position includes its top margin
+        adj = self.scroller.get_vadjustment()
+        centre = self.box.get_margin_top() + bounds.get_y() + bounds.get_height() / 2
+        self.scroll_to(adj, centre - adj.get_page_size() / 2)
+
+    def scroll_to(self, adj, value):
+        value = max(adj.get_lower(), min(value, adj.get_upper() - adj.get_page_size()))
+        start, began = adj.get_value(), time.monotonic()
+        if self.scroll_anim:
+            GLib.source_remove(self.scroll_anim)
+
+        def step():
+            t = min(1, (time.monotonic() - began) / 0.3)
+            ease = 1 - (1 - t) ** 3
+            adj.set_value(start + (value - start) * ease)
+            if t < 1:
+                return GLib.SOURCE_CONTINUE
+            self.scroll_anim = 0
+            return GLib.SOURCE_REMOVE
+        self.scroll_anim = GLib.timeout_add(16, step)
+
+
 class Cover(Gtk.Window):
     """Fullscreen transparent layer behind the panel: a click anywhere closes it."""
 
@@ -279,6 +636,8 @@ class Panel(Gtk.Window):
         root.append(self.build_title())
         root.append(self.build_song())
         root.append(self.build_playback())
+        self.lyrics = Lyrics(self.seek_to)
+        root.append(self.lyrics)
         self.set_child(root)
 
         keys = Gtk.EventControllerKey()
@@ -291,7 +650,9 @@ class Panel(Gtk.Window):
         for name in self.manager.props.player_names:
             self.manager.manage_player(Playerctl.Player.new_from_name(name))
         self.pick_player()
-        GLib.timeout_add(500, self.tick)
+        GLib.timeout_add(250, self.tick)
+        if os.path.exists(LYRICS_OPEN):  # they were open last time
+            self.lyrics_btn.set_active(True)
 
     # ── layout ─────────────────────────────
 
@@ -367,8 +728,25 @@ class Panel(Gtk.Window):
             b.set_valign(Gtk.Align.CENTER)
             row.append(b)
         controls.set_center_widget(row)
+        self.lyrics_btn = Gtk.ToggleButton(label=ICON_LYRICS, tooltip_text="Lyrics (y)",
+                                           valign=Gtk.Align.CENTER)
+        self.lyrics_btn.add_css_class("lyrics-toggle")
+        self.lyrics_btn.connect("toggled", self.on_lyrics_toggled)
+        controls.set_end_widget(self.lyrics_btn)
         card.append(controls)
         return card
+
+    def on_lyrics_toggled(self, btn):
+        shown = btn.get_active()
+        self.lyrics.toggle(shown)
+        try:
+            if shown:
+                os.makedirs(CACHE, exist_ok=True)
+                open(LYRICS_OPEN, "w").close()
+            elif os.path.exists(LYRICS_OPEN):
+                os.remove(LYRICS_OPEN)
+        except OSError:
+            pass
 
     def control(self, icon, action):
         btn = Gtk.Button(label=icon)
@@ -451,6 +829,7 @@ class Panel(Gtk.Window):
             self.album.set_label("")
             self.set_art(None)
             self.length = 0
+            self.lyrics.set_song(None)
             self.tick()
             return
 
@@ -462,6 +841,8 @@ class Panel(Gtk.Window):
         self.album.set_visible(bool(self.album.get_label()))
         self.length = int(self.meta("mpris:length") or 0)
         self.set_art(self.meta("mpris:artUrl"))
+        self.lyrics.set_song((self.meta("xesam:artist") or "", self.meta("xesam:title") or "",
+                              self.meta("xesam:album") or "", round(self.length / 1_000_000)))
 
         playing = p.props.playback_status == Playerctl.PlaybackStatus.PLAYING
         self.play_btn.set_label(ICON_PAUSE if playing else ICON_PLAY)
@@ -483,7 +864,16 @@ class Panel(Gtk.Window):
             self.scale.set_value(min(position, length) / 1_000_000)
         self.elapsed.set_label(fmt(position) if self.player else "")
         self.remaining.set_label(f"-{fmt(length - position)}" if length > 0 else "")
+        self.lyrics.sync(position)
         return GLib.SOURCE_CONTINUE
+
+    def seek_to(self, us):
+        if self.player:
+            try:
+                self.player.set_position(int(us))
+            except GLib.Error:
+                pass
+            self.tick()
 
     def on_seek(self, _scale, _scroll, value):
         # Debounced: dragging fires many events, seek once it settles
@@ -565,6 +955,8 @@ class Panel(Gtk.Window):
             self.prev_btn.emit("clicked")
         elif key in (Gdk.KEY_Right, Gdk.KEY_l):
             self.next_btn.emit("clicked")
+        elif key == Gdk.KEY_y:
+            self.lyrics_btn.set_active(not self.lyrics_btn.get_active())
         else:
             return False
         return True
