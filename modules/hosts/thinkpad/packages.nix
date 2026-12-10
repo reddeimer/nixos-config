@@ -64,7 +64,7 @@
       syncthing
       onlyoffice-desktopeditors
       overskride
-      vesktop
+      discord
       prismlauncher
       picard
       papers
