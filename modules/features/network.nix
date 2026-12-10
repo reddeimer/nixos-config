@@ -15,7 +15,6 @@
         # Lets diego run "tailscale up/down" without sudo (waybar Tailscale panel)
         extraSetFlags = [ "--operator=diego" ];
       };
-      services.openssh.enable = true;
 
       # Phone integration (files, notifications, clipboard); opens ports 1714-1764
       programs.kdeconnect.enable = true;

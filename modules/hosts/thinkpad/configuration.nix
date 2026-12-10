@@ -13,6 +13,7 @@
         self.nixosModules.audio
         self.nixosModules.bluetooth
         self.nixosModules.network
+        self.nixosModules.ssh
         self.nixosModules.printing
         self.nixosModules.laptop
         self.nixosModules.syncthing
