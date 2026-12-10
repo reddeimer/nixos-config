@@ -65,6 +65,7 @@
       onlyoffice-desktopeditors
       overskride
       vesktop
+      prismlauncher
       picard
       papers
       loupe
